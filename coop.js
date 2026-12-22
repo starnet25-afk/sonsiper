@@ -35,7 +35,6 @@ function sonuc(kat) {
 // ---------- Ekranlar ----------
 function ui() {
   const st = document.createElement('style'); st.textContent = `
-#coMenu .two{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:stretch}#coMenu .card{width:min(330px,88vw)}
 #coLobby{gap:5px}#coLobby .code{font-size:44px}#coLobby h2{font-size:24px}#coLobby .card{padding:6px 14px}
 #coHud{position:fixed;inset:0;z-index:11;pointer-events:none;display:none}#coHud.on{display:block}
 #coBoxes{position:absolute;left:calc(66px + env(safe-area-inset-left));top:48px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -46,25 +45,20 @@ function ui() {
 #coRv{pointer-events:auto;touch-action:none;position:absolute;left:50%;bottom:20px;transform:translateX(-50%);border:2px solid #fff;border-radius:14px;padding:9px 20px;font:800 17px 'Baloo 2';color:#fff;background:linear-gradient(90deg,#2e9e5b var(--k,0%),rgba(20,60,38,.85) var(--k,0%));display:none}#coRv.on{display:block}
 #ores .sb.co{font-size:15px;margin-bottom:6px}#ores .sb.co td,#ores .sb.co th{padding:3px 5px;white-space:nowrap}#over .card.tab{width:min(640px,96vw);padding:8px 10px}#over.tab{flex-flow:row wrap;align-content:safe center;gap:8px 14px}#over.tab h2,#over.tab .card{flex:0 0 auto}#over.tab h2{width:100%;text-align:center;margin:0;font-size:26px}#over.tab .card{margin:0 8%}#over.tab .btn{width:auto;min-width:200px;margin:0}`; document.head.appendChild(st);
   const scr = (id, h) => { const d = document.createElement('div'); d.id = id; d.className = 'scr dim'; d.innerHTML = h; document.body.appendChild(d); DA.screens.push(id); };
-  scr('coMenu', `<h2>🤝 Aynı Cephede Savaş</h2><div class="two">
- <div class="card"><div class="muted" style="max-width:none">Adın</div><input class="tx" id="coName" maxlength="12" placeholder="Adını yaz"><div class="muted" style="max-width:none;margin:8px 0 6px">Oda kur, kodu arkadaşlarına gönder (4 kişiye kadar)</div><div class="row" style="flex-wrap:nowrap"><button class="btn sm" id="coZ" style="background:#3f7a2a;padding-left:12px;padding-right:12px">🧟 Zombi</button><button class="btn sm" id="coL" style="background:#1f5f8a;padding-left:12px;padding-right:12px">⚓ Liman</button><button class="btn sm red" id="coD" style="padding-left:12px;padding-right:12px">🛸 Dron</button></div></div>
- <div class="card"><div class="muted" style="max-width:none;margin-bottom:6px">Arkadaşın kurduysa 5 haneli kodu yaz</div><input class="tx" id="coCode" inputmode="numeric" maxlength="5" placeholder="Kod" style="font-size:26px;letter-spacing:6px"><div class="row" style="margin-top:10px"><button class="btn sm gold" id="coJoin">KATIL</button></div></div></div>
- <div class="muted" id="coErr" style="color:#ffb39a;max-width:none"></div><button class="btn sm" id="coBack">← Geri</button>`);
   scr('coLobby', `<h2 id="coT"></h2><div class="muted" id="coCT" style="max-width:none">Oda kodu</div><div class="code" id="coC"></div><div class="card" id="coP" style="font-size:18px;text-align:center"></div><div class="muted" id="coI" style="max-width:none"></div><div class="row" id="coRow"><button class="btn sm" id="coSh" style="background:#1f9d57">📤 ARKADAŞLARINI DAVET ET</button><button class="btn sm red" id="coGo">BAŞLAT ▶</button><button class="btn sm" id="coX">✕ Odadan çık</button></div><a id="coApp" class="muted" style="pointer-events:auto;color:#8fd6ff;display:none">📱 Uygulama yüklüyse orada aç</a>`);
   const h = document.createElement('div'); h.id = 'coHud'; h.innerHTML = `<div id="coTags"></div><div id="coBoxes"></div><div id="coDown"><b>YERE DÜŞTÜN</b><span id="coDt"></span></div><div id="coRing">✚</div><button id="coRv"></button>`; document.body.appendChild(h);
-  $('mpCo').onclick = () => { DA.ac(); err(''); $('coName').value = S.mpName || ''; DA.show('coMenu'); };
-  $('coName').oninput = () => { S.mpName = $('coName').value.slice(0, 12); DA.save(); };
-  $('coZ').onclick = () => host('zombi'); $('coD').onclick = () => host('dron'); $('coL').onclick = () => host('insan'); $('coJoin').onclick = join;
-  $('coBack').onclick = () => { leave(); DA.show('mpMenu'); }; $('coX').onclick = () => { leave(); DA.show('coMenu'); }; $('coGo').onclick = go; $('coSh').onclick = share;
+  $('mpCo').onclick = () => { DA.ac(); err(''); DA.show('coMenu'); };
+  $('coZ').onclick = () => host('zombi'); $('coD').onclick = () => host('dron'); $('coL').onclick = () => host('insan');
+  $('coBack').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coX').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coGo').onclick = go; $('coSh').onclick = share;
   const rv = $('coRv'); rv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); rvOn = true; try { rv.setPointerCapture(e.pointerId); } catch (_) { } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) rv.addEventListener(n, () => rvOn = false);
 }
-const err = t => { $('coErr').textContent = t; };
+const err = t => { $('coErr').textContent = t; $('mpErr').textContent = t; };
 const MN = { zombi: '🧟 Zombi modu', insan: '⚓ Liman Savunması', dron: '🛸 Dron avı' };
 const PC = WEB && matchMedia('(hover:hover) and (pointer:fine)').matches;
 function lobby() {
   const l = [...M.entries()].sort((a, b) => loc(a[0]) - loc(b[0])).map(e => e[1]), n = l.length, busy = N.st === 'busy'; DA.show('coLobby'); $('coT').textContent = '🤝 ' + MN[N.mode] + ' · ' + (n + 1) + '/' + MAX; $('coC').textContent = N.code; $('coC').style.display = $('coCT').style.display = N.host ? '' : 'none';
   $('coP').innerHTML = `🪖 <b>${esc(name())}</b> (sen)` + l.map(p => `<br>🪖 <b>${esc(p.name)}</b> ${N.st === 'load' && N.host && !p.rd ? '<span style="color:#ffd54a">yükleniyor…</span>' : '✓'}`).join('') + (n < MAX - 1 ? `<br><span style="color:#9fb3c4">${n ? (MAX - 1 - n) + ' kişilik yer daha var' : 'Arkadaşların bekleniyor…'}</span>` : '');
-  $('coI').textContent = N.st === 'load' ? 'Harita yükleniyor…' : N.host ? (n ? 'Hazırsınız, başlatabilir ya da başkasını bekleyebilirsin.' : 'Arkadaşların: Arkadaşlarla Oyna → Aynı Cephede Savaş → kodu yazıp KATIL') : busy ? 'Oyun sürüyor. Bir sonraki oyunda sen de gireceksin.' : 'Oda sahibi başlatınca oyun açılır.';
+  $('coI').textContent = N.st === 'load' ? 'Harita yükleniyor…' : N.host ? (n ? 'Hazırsınız, başlatabilir ya da başkasını bekleyebilirsin.' : 'Arkadaşların: Arkadaşlarla Oyna → kodu yazıp KATIL') : busy ? 'Oyun sürüyor. Bir sonraki oyunda sen de gireceksin.' : 'Oda sahibi başlatınca oyun açılır.';
   const o = window.SONV && N.st !== 'load' && l.find(p => p.v !== undefined && p.v !== window.SONV); if (o) $('coI').innerHTML = `<b style="color:#ffd54a">⚠ ${esc(o.name)} ile sürümleriniz farklı (${esc(String(window.SONV))} / ${esc(String(o.v || 'eski'))}).</b> Tarayıcıda sayfayı yenileyin, uygulamada kapatıp açın.`;
   $('coSh').style.display = N.host && n < MAX - 1 ? '' : 'none';
   const app = WEB && !N.host && /Android/i.test(navigator.userAgent); $('coApp').style.display = app ? '' : 'none'; if (app) $('coApp').href = `intent://katil?k=${N.code}#Intent;scheme=sonsiper;package=com.dronavcisi.game;end`;
@@ -79,7 +73,7 @@ function leave() {
   off(); M.clear(); N.conn = null; N.me = 0; N.st = '';
 }
 function off() { CO.on = CO.cl = false; rvOn = false; rvP = null; $('coHud').classList.remove('on'); for (const p of M.values()) unseat(p); G.down = false; }
-function need() { if (!name() || !S.mpName) { err('Önce adını yaz.'); $('coName').focus(); return true; } }
+function need() { if (!(S.mpName || '').trim()) { S.mpName = 'Oyuncu' + (10 + Math.floor(Math.random() * 90)); DA.save(); $('mpName').value = S.mpName; } }
 function host(mode) {
   if (need()) return; leave(); const tok = N.tok; N.mode = mode; N.host = true; N.code = String(10000 + Math.floor(Math.random() * 70000)); err('Oda kuruluyor…');
   const pid = PREFIX + N.code; let up = false, bad = 0; const n = (PJ ? 1 : 0) + (USE_WS ? 1 : 0);
@@ -114,7 +108,7 @@ function share() {
 function linkJoin(code) {
   if (!/^\d{5}$/.test(code)) return; if (G.on) X.toMenu(); if (+code[0] >= 8) { leave(); window.mpJoinLink(code); return; } // kameralı oda
   if (!S.mpName) { S.mpName = 'Oyuncu' + (10 + Math.floor(Math.random() * 90)); DA.save(); }
-  DA.show('coMenu'); $('coName').value = S.mpName; $('coCode').value = code; N.auto = 20; join();
+  DA.show('mpMenu'); $('mpName').value = S.mpName; $('mpCode').value = code; N.auto = 20; join();
 }
 // davet gönderirken uygulama arkaya gidince bağlantı düşerse aynı kodla yeniden aç
 function keep() {
@@ -122,7 +116,7 @@ function keep() {
   N.peers = N.peers.map(p => { if (p instanceof WSPeer) { if (p.destroyed || (p.ws && p.ws.readyState > 1)) { p.destroy(); return N.mk(true); } } else if (p.destroyed) return N.mk(false); else if (p.disconnected) try { p.reconnect(); } catch (e) { } return p; });
 }
 function join() {
-  if (need()) return; const code = ($('coCode').value || '').replace(/\D/g, ''); if (code.length !== 5) { err('5 haneli kodu yaz.'); return; } if (+code[0] >= 8) { linkJoin(code); return; }
+  if (need()) return; const code = ($('mpCode').value || '').replace(/\D/g, ''); if (code.length !== 5) { err('5 haneli kodu yaz.'); return; } if (+code[0] >= 8) { linkJoin(code); return; }
   const auto = N.auto; leave(); N.auto = auto; const tok = N.tok; N.host = false; N.code = code; err('Bağlanılıyor…'); X.load(); let done = false, ws = false, to = 0;
   const use = c => {
     c.on('open', () => { if (tok !== N.tok) return; if (done) { try { c.close(); } catch (e) { } return; } done = true; clearTimeout(to); N.auto = 0; N.conn = c; N.last = Date.now(); c.send({ t: 'co', name: name(), v: window.SONV, p: PROTO }); });
@@ -130,7 +124,7 @@ function join() {
   };
   const server = why => {
     if (tok !== N.tok || done || ws) return; if (!USE_WS) { err(why || 'Oda cevap vermedi.'); return; } ws = true; err('Sunucu üzerinden bağlanılıyor…');
-    const p = new WSPeer(); N.peers.push(p); p.on('open', () => use(p.connect(PREFIX + code))); p.on('error', e => { if (done || tok !== N.tok) return; if (N.auto > 0) { N.auto--; err('Oda sahibi bekleniyor…'); setTimeout(() => { if (tok === N.tok && $('coMenu').classList.contains('on')) join(); }, 3000); } else err(netErr(e)); });
+    const p = new WSPeer(); N.peers.push(p); p.on('open', () => use(p.connect(PREFIX + code))); p.on('error', e => { if (done || tok !== N.tok) return; if (N.auto > 0) { N.auto--; err('Oda sahibi bekleniyor…'); setTimeout(() => { if (tok === N.tok && $('mpMenu').classList.contains('on')) join(); }, 3000); } else err(netErr(e)); });
   };
   if (PJ) { to = setTimeout(server, 5000); const p = new PJ(undefined, peerOpts()); N.peers.push(p); p.on('open', () => { if (!done && !ws) use(p.connect(PREFIX + code, { reliable: true })); }); p.on('error', e => server(netErr(e))); } else server();
 }
@@ -140,7 +134,7 @@ function send(m, skip) { if (!N.host) put(N.conn, m); else for (const p of M.val
 function roster() { const l = [[0, name(), CO.on ? 1 : 0, window.SONV], ...[...M].map(([i, p]) => [i, p.name, p.pl ? 1 : 0, p.v])]; for (const p of M.values()) put(p.conn, { t: 'ps', l }); }
 function gone(p, bye) { // misafirde p yok: oda sahibi gitti
   const play = CO.on && G.on;
-  if (!N.host) { const h = M.get(N.me), nm = h ? h.name : 'Arkadaşın', inGame = CO.on; N.conn = null; if (play) { X.hint(nm + ' ayrıldı, oyun bitti', 3000); X.gameOver(); } leave(); if (!inGame) { DA.show('coMenu'); err(bye ? nm + ' odayı kapattı.' : 'Bağlantı koptu.'); } return; }
+  if (!N.host) { const h = M.get(N.me), nm = h ? h.name : 'Arkadaşın', inGame = CO.on; N.conn = null; if (play) { X.hint(nm + ' ayrıldı, oyun bitti', 3000); X.gameOver(); } leave(); if (!inGame) { DA.show('mpMenu'); err(bye ? nm + ' odayı kapattı.' : 'Bağlantı koptu.'); } return; }
   const k = [...M].find(e => e[1] === p); if (!k) return; const was = p.pl; unseat(p); M.delete(k[0]); roster(); if (!was || !CO.on) { if ($('coLobby').classList.contains('on')) lobby(); return; }
   if (mates().length) { if (play) { DA.msgSmall(p.name + ' ayrıldı'); if (G.paused) X.resume(); } return; } // çıkarken durdurduysa oyun kilitli kalmasın
   const dn = G.down; off(); N.st = ''; $('restart').style.display = ''; if (play) { if (G.paused) X.resume(true); if (dn) X.gameOver(); else X.msg(esc(p.name) + ' AYRILDI', 'Tek başına devam ediyorsun'); }
@@ -205,10 +199,10 @@ const H = {
   sr(m, p) { relay(m, p); X.unvan(Math.max(1, Math.min(99, m.n | 0)), String(m.ad || '').slice(0, 12)); }, // arkadaşın kafadan unvanı
   vc(m, p) { Ko.gelen(m, p); }, vs(m, p) { Ko.sesGel(m, p); },
   pj(m) { if (CO.cl && G.on) X.In.net.pj(m); }, px(m, p) { if (G.on) X.In.net.px(m); relay(m, p); }, vo(m) { if (CO.cl && G.on) X.In.net.vo(m); },
-  ok(m) { if (!m.you) { leave(); DA.show('coMenu'); err('Oda sahibinin sürümü eski, oyununu güncellemesi gerekiyor.'); return; } N.me = m.you; N.mode = MN[m.mode] ? m.mode : 'zombi'; N.st = m.busy ? 'busy' : ''; err(''); DA.SFX.pick(); },
+  ok(m) { if (!m.you) { leave(); DA.show('mpMenu'); err('Oda sahibinin sürümü eski, oyununu güncellemesi gerekiyor.'); return; } N.me = m.you; N.mode = MN[m.mode] ? m.mode : 'zombi'; N.st = m.busy ? 'busy' : ''; err(''); DA.SFX.pick(); },
   ps(m) { const keep = new Set(); for (const [i, nm, pl, v] of m.l) { if (i === N.me) continue; const k = loc(i); keep.add(k); let p = M.get(k); if (!p) M.set(k, p = mate(nm, v)); p.v = v; if (p.pl && !pl) unseat(p); p.pl = !!pl; }
     for (const [k, p] of [...M]) if (!keep.has(k)) { const was = p.pl; unseat(p); M.delete(k); if (CO.on && was && G.on) DA.msgSmall(p.name + ' ayrıldı'); } if (!CO.on) lobby(); },
-  no(m) { const w = m.why; leave(); DA.show('coMenu'); err(w); }, deny(m) { H.no(m); },
+  no(m) { const w = m.why; leave(); DA.show('mpMenu'); err(w); }, deny(m) { H.no(m); },
   bye(m, p) { gone(p, true); },
   async go(m) { if (N.host) return; N.mode = MN[m.mode] ? m.mode : 'zombi'; if (!m.pre) { N.st = 'load'; lobby(); } const tok = N.tok; if (await X.load(N.mode)) { if (tok === N.tok) send({ t: 'gd' }); } },
   gd(m, p) { p.rd = true; if (N.st === 'load') lobby(); },
@@ -283,7 +277,7 @@ export function init(x) {
     else if (N.conn) { put(N.conn, hb); if (lim && t - N.last > lim) { const c = N.conn; gone(); try { c.close(); } catch (e) { } } }
   }, 2000);
   setInterval(keep, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden) keep(); });
-  window.coJoinLink = linkJoin; const k = new URLSearchParams(location.search).get('k'); if (k) linkJoin(k);
+  window.coJoinLink = linkJoin; window.coJoin = () => { N.auto = 0; join(); }; const k = new URLSearchParams(location.search).get('k'); if (k) linkJoin(k);
   Ko.init({ DA, N, M, loc, put, idOf, rtc: peerOpts().config, vs: (m, fw) => { for (const i of m.l || []) { if (i === 0 || i === m.f) continue; const q = M.get(i | 0); if (q && !full(q.conn)) put(q.conn, { ...m, l: [i] }); } } });
   window.__co = { N, M, host, join, H, get U() { return mates()[0]; } };
 }

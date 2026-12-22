@@ -91,20 +91,33 @@ table.sb td:nth-child(2){text-align:left}
 document.head.appendChild(css);
 
 function scr(id, html) { const d = document.createElement('div'); d.id = id; d.className = 'scr dim'; d.innerHTML = html; document.body.appendChild(d); DA.screens.push(id); return d; }
+{ const st = document.createElement('style'); st.textContent = `
+#mpMenu,#coMenu{gap:8px}#mpMenu h2,#coMenu h2{margin:0}
+.mpAd{display:flex;gap:10px;align-items:center;justify-content:center}.mpAd .tx{width:min(230px,56vw)}
+.mpIki{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:stretch}
+.mpIki .card{width:min(320px,90vw);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:10px 12px}
+.mpIki .card>b{font-size:17px;text-align:center}.mpIki .btn{margin:0}.mpIki .row{flex-wrap:nowrap;margin:0}
+.mpAlt{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.mpAlt .btn{min-width:0;margin:0}`; document.head.appendChild(st); }
 scr('mpMenu', `<h2>👥 Arkadaşlarla Oyna</h2>
- <div class="card"><div class="muted" style="max-width:none;margin-bottom:6px">Adın</div><input class="tx" id="mpName" maxlength="12" placeholder="Adını yaz">
+ <div class="mpAd"><span class="muted">Adın</span><input class="tx" id="mpName" maxlength="12" placeholder="Adını yaz"></div>
+ <div class="mpIki">
+  <div class="card"><b>Odayı SEN açacaksan</b><button class="btn gold" id="mpCo">🏠 OYUN KUR</button></div>
+  <div class="card"><b>Arkadaşın kod verdiyse</b><div class="row"><input class="tx" id="mpCode" inputmode="numeric" maxlength="5" placeholder="Kod" style="width:150px;font-size:26px;letter-spacing:5px"><button class="btn sm gold" id="mpJoin">KATIL</button></div></div>
  </div>
- <button class="btn gold" id="mpCo">🤝 AYNI CEPHEDE SAVAŞ (2-4 kişi, uzaktan da olur)</button>
- <button class="btn" id="mpBot">🤖 BOTLARA KARŞI (tek başına)</button>
- <button class="btn red" id="mpHost">📷 KAMERAYLA KARŞI KARŞIYA (oda kur, 2–6 kişi)</button>
- <div class="card"><div class="muted" style="max-width:none;margin-bottom:6px">ya da arkadaşının oda kodunu yaz</div>
- <div class="row" style="flex-wrap:nowrap"><input class="tx" id="mpCode" inputmode="numeric" maxlength="5" placeholder="Kod" style="font-size:26px;letter-spacing:6px"><button class="btn sm gold" id="mpJoin">KATIL</button></div></div>
- <div class="muted" id="mpErr" style="color:#ff8a80"></div>
- <button class="btn" id="mpHelpB">❓ Nasıl oynanır</button>
- <button class="btn" data-back>← Geri</button>`);
+ <div class="muted" id="mpErr" style="color:#ff8a80;max-width:none"></div>
+ <div class="mpAlt"><button class="btn sm" id="mpHelpB">❓ Nasıl oynanır</button><button class="btn sm" data-back>← Geri</button></div>`);
+scr('coMenu', `<h2>🏠 Ne oynayacaksınız?</h2>
+ <div class="mpIki">
+  <div class="card"><b>🤝 Birlikte botlara karşı<br><small>2-4 kişi, uzaktan da olur</small></b>
+   <button class="btn sm" id="coZ" style="background:#3f7a2a;width:100%">🧟 Zombiler</button><button class="btn sm" id="coL" style="background:#1f5f8a;width:100%">⚓ Askerler (Liman)</button><button class="btn sm red" id="coD" style="width:100%">🛸 Dronlar</button></div>
+  <div class="card"><b>📷 Birbirinizi kamerayla vurun<br><small>2-6 kişi, aynı yerde</small></b><button class="btn sm red" id="mpHost" style="width:100%">KAMERALI ODA KUR</button>
+   <b style="margin-top:8px">🤖 Arkadaşın yoksa</b><button class="btn sm" id="mpBot" style="width:100%">TEK BAŞINA OYNA</button></div>
+ </div>
+ <div class="muted" id="coErr" style="color:#ffb39a;max-width:none"></div>
+ <div class="mpAlt"><button class="btn sm" id="coBack">← Geri</button></div>`);
 scr('mpHelp', `<h2>👥 Nasıl oynanır</h2><div class="card help">
  <p>📶 Herkesin interneti açık olsun. En iyisi aynı Wi-Fi.</p>
- <p>🏠 Biri <b>ODA KUR</b>'a basar, <b>Davet et</b> ile linki gönderir. Linke dokunan odaya girer; kodu elle yazmak da olur.</p>
+ <p>🏠 Biri <b>OYUN KUR</b>'a basar, <b>Davet et</b> ile linki gönderir. Linke dokunan odaya girer; kodu elle yazmak da olur.</p>
  <p>📍 <b>Konum (AR)</b> yöntemi: Android Chrome'da starnet25-afk.github.io/sonsiper/ar adresinden girin. Herkes <b>AR'ı aç</b>, aynı noktadan aynı duvara bakıp <b>HİZALA</b>. Sonra ayrılın; kimse kamerada tanınmaz, telefonun olduğu yere ateş etmek yeter. Duvarlar mermiyi durdurmaz.</p>
  <p>👥 <b>İki kişiyseniz tanıtma yok</b>, direkt başlatın. Rakibin telefonunu sana doğrultunca oyun onu tanır ve kıyafetini öğrenir; sonra arkası dönükken de vurabilirsin.</p>
  <p>🎯 <b>Üç ve daha çok kişide</b> odada <b>Rakipleri kamerayla tanıt</b>'a bas, arkadaşını çerçeveye al, <b>KAYDET</b>'e bas. O yavaşça kendi etrafında dönsün; oyun önünü, yanını, arkasını öğrenir. Sonra fotoğrafa bakıp onayla.</p>
@@ -372,7 +385,7 @@ let auto = 0;
 window.mpJoinLink = code => { if (M || room) leave(true); if (!S.mpName) { S.mpName = 'Oyuncu' + (10 + Math.floor(Math.random() * 90)); save(); } openMenu(); $('mpCode').value = code; auto = 20; join(); };
 function join() {
   const code = ($('mpCode').value || '').replace(/\D/g, '');
-  if (code.length !== 5) { errMsg('5 haneli oda kodunu yaz.'); return; } if (+code[0] < 8 && window.coJoinLink) { window.coJoinLink(code); return; } // ortak savaş kodu
+  if (code.length !== 5) { errMsg('5 haneli oda kodunu yaz.'); return; } if (+code[0] < 8 && window.coJoin) { window.coJoin(); return; } // ortak savaş kodu
   closeNet(); errMsg('Bağlanılıyor…'); net.code = code;
   let opened = false, viaWs = false;
   const use = (peer, c, id) => {
@@ -494,8 +507,10 @@ function openMenu() {
 $('bMP').onclick = () => { DA.ac(); errMsg(''); openMenu(); };
 $('mpName').oninput = () => { S.mpName = $('mpName').value.slice(0, 12); save(); };
 $('mpBot').onclick = () => { DA.ac(); DA.playBot(); };
-$('mpHost').onclick = () => { if (!myName() || !S.mpName) { errMsg('Önce adını yaz.'); $('mpName').focus(); return; } host(); };
-$('mpJoin').onclick = () => { auto = 0; if (!S.mpName) { errMsg('Önce adını yaz.'); $('mpName').focus(); return; } join(); };
+// ad yazılmadıysa hazır bir ad ver; oyuna girmek ada takılmasın
+function adVer() { if (!(S.mpName || '').trim()) { S.mpName = 'Oyuncu' + (10 + Math.floor(Math.random() * 90)); save(); $('mpName').value = S.mpName; } }
+$('mpHost').onclick = () => { adVer(); errMsg(''); openMenu(); host(); };
+$('mpJoin').onclick = () => { auto = 0; adVer(); join(); };
 $('mpHelpB').onclick = () => DA.show('mpHelp');
 $('mpHelpX').onclick = openMenu;
 function openLobby() { DA.show('mpLobby'); if (room) renderLobby(room); }
@@ -846,6 +861,8 @@ window.androidBack = () => {
   if (on('mpHelp')) { openMenu(); return 1; }
   if (on('mpLobby') || on('mpEnd')) { leave(); openMenu(); return 1; }
   if (on('mpMenu')) { DA.show('menu'); return 1; }
+  if (on('coMenu')) { openMenu(); return 1; }
+  if (on('coLobby')) { $('coX').click(); return 1; }
   return oldBack();
 };
 window.__mp = { net, get room() { return room; }, get M() { return M; }, loadPose, detect, poseGeom, sampleColor, hitTest: () => M && hitTest(), persons: () => M ? persons() : [], fire, colName, SIG, get NEG() { return NEG; }, K };
