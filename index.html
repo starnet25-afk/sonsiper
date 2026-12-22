@@ -20,7 +20,18 @@ h2{margin:0 0 4px;font-size:30px}
 .btn{pointer-events:auto;border:0;border-radius:16px;padding:12px 22px;font:700 20px 'Baloo 2',sans-serif;color:#fff;background:#2b3f52;box-shadow:0 5px 0 #17242f;min-width:230px;cursor:pointer}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #17242f}
 .mrow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
-@media (orientation:landscape){#menu .btn{min-width:210px}#menu h1 br{display:none}}
+@media (orientation:landscape){#menu .btn{min-width:210px}}
+/* ana menü logosu */
+#logo{text-align:center;text-shadow:none;font-weight:800;letter-spacing:2px;line-height:1}
+#logo .lsat{display:flex;align-items:center;justify-content:center;gap:14px}
+#logo b{position:relative;font-size:52px;font-weight:800;font-style:italic;white-space:nowrap;padding:0 8px;color:transparent;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 220% 0/250% 100% no-repeat,linear-gradient(180deg,#fff7d1 8%,#ffd54a 36%,#ff8a1e 62%,#d92b1c 92%);-webkit-background-clip:text;background-clip:text;animation:parla 4s ease-in-out infinite}
+#logo b::before{content:attr(data-t);position:absolute;left:8px;top:0;z-index:-1;color:#3a0b06;-webkit-text-stroke:7px #3a0b06;text-shadow:0 5px 0 #000,0 0 18px rgba(255,90,20,.9),0 0 36px rgba(255,60,0,.55)}
+#logo i{width:34px;height:34px;flex:none;border:3px solid #ffd54a;border-radius:50%;box-shadow:0 0 12px rgba(255,120,20,.8),inset 0 0 8px rgba(255,120,20,.6);background:radial-gradient(circle,#ff3b2f 0 3px,transparent 4px),linear-gradient(#ffd54a,#ffd54a) center top/3px 9px,linear-gradient(#ffd54a,#ffd54a) center bottom/3px 9px,linear-gradient(#ffd54a,#ffd54a) left center/9px 3px,linear-gradient(#ffd54a,#ffd54a) right center/9px 3px;background-repeat:no-repeat}
+#logo small{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;font-size:13px;letter-spacing:4px;color:#ffe9a8;text-shadow:0 1px 3px #000}
+#logo small::before,#logo small::after{content:'';width:46px;height:2px;background:linear-gradient(90deg,transparent,#ff8a1e)}#logo small::after{transform:scaleX(-1)}
+@keyframes parla{0%,55%{background-position:220% 0,0 0}90%,100%{background-position:-120% 0,0 0}}
+@media (orientation:landscape) and (max-height:430px){#menu #logo b{font-size:40px}#menu #logo i{width:28px;height:28px}#menu #logo small{font-size:11px;margin-top:1px}}
+@media (orientation:portrait) and (max-width:500px){#logo b{font-size:40px}#logo i{display:none}#logo small{font-size:11px;letter-spacing:2px}#logo small::before,#logo small::after{width:18px}}
 #qdot{color:#ff5a3d}
 .quest{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;color:#c9d6e0;text-align:left}.quest b{color:#fff;font-size:16px}.quest.done{opacity:.6}.quest>div{flex:1}.qbar{height:8px;border-radius:5px;background:rgba(255,255,255,.15);margin:5px 0 2px}.qbar i{display:block;height:100%;border-radius:5px;background:#ffc400}
 #quests{gap:6px;justify-content:flex-start;padding-top:8px;padding-bottom:8px}#quests h2{margin:0;font-size:22px}#qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px}#qhead .btn{min-width:0;padding:5px 14px;font-size:15px}#qtabs{display:flex;gap:8px}#qtabs button{pointer-events:auto;border:0;border-radius:10px;background:#232b32;color:#c9d6e0;font:700 17px 'Baloo 2',sans-serif;padding:6px 26px}#qtabs button.on{background:#ffc400;color:#1b1500}
@@ -220,7 +231,7 @@ h2{margin:0 0 4px;font-size:30px}
 
 <!-- MENÜ -->
 <div id="menu" class="scr dim on">
-  <h1>SON <br>SİPER<small>KAMERALI AR SAVAŞ OYUNU</small></h1>
+  <h1 id="logo"><span class="lsat"><i></i><b data-t="SON SİPER">SON SİPER</b><i></i></span><small><span>KAMERALI AR SAVAŞ OYUNU</span></small></h1>
   <div id="kimlik"><b id="rAd"></b><div class="rbar2"><i id="rDol"></i></div><small id="rSon"></small></div>
   <div class="coins">🪙 <span class="tc">0</span></div>
   <div class="mrow ana"><button class="btn red" id="bSolo">🎯 TEK OYNA</button></div>
