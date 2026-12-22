@@ -19,7 +19,7 @@ export function out(a) { chain(a); if (!pos) return bus; const p = pos, d = p.le
   const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = Math.max(2200, 17000 - d * 480); f.connect(g); let e = g;
   if (a.createStereoPanner) { const q = p.clone().applyQuaternion(X.camera.quaternion.clone().invert()), s = a.createStereoPanner(); s.pan.value = Math.max(-1, Math.min(1, q.x / Math.max(1.5, d))) * .8; g.connect(s); e = s; } e.connect(bus); return f; }
 // arkadaş konuşurken oyun sesini kıs
-let kisik = false; export function kis(v) { if (v === kisik || !lp) return; kisik = v; cikis.gain.setTargetAtTime(v ? .38 : 1, A.currentTime, v ? .08 : .35); }
+let kisik = false; export function kis(v) { if (v === kisik || !lp) return; kisik = v; cikis.gain.setTargetAtTime(v ? .75 : 1, A.currentTime, v ? .08 : .35); }
 export function at(p, fn) { pos = map && X.scene ? p.clone() : null; try { fn(); } finally { pos = null; } }
 function env() { if (!A || !wet) return; const on = map && playing && X.S.sound; wet.gain.value = on ? .34 : 0; if (on && wet._i !== region) { wet._i = region; wet._cv.buffer = ir(region); }
   if (on && !amb) { const n = A.sampleRate * 4, b = A.createBuffer(1, n, A.sampleRate), q = b.getChannelData(0); let y = 0; for (let i = 0; i < n; i++) { y += ((R() * 2 - 1) - y) * .05; q[i] = y * 3; } for (let i = 0; i < 4000; i++) { const k = i / 4000; q[i] = q[i] * k + q[n - 4000 + i] * (1 - k); }
