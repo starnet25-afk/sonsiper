@@ -6,13 +6,16 @@ let S, save, ac, SFX, W, WK, showScr;
 
 // ---------- Sesler (CC0, sfx/LISANS.txt) ----------
 const FILES = { shot: 'pistol_shot', shot2: 'pistol_shot_alt', reload: 'gun_reload', click: 'gun_empty_click', boom: 'explosion', flesh: 'hit_flesh', flesh2: 'hit_flesh_2', step1: 'footstep_concrete_1', step2: 'footstep_concrete_2', step3: 'footstep_concrete_3', growl1: 'zombie_growl_1', growl2: 'zombie_growl_2', zhurt: 'zombie_hurt', zdie: 'zombie_death' };
-for (const n of ['v_saldir', 'v_vur', 'v_ilerle', 'v_bomba', 'v_bomba2', 'v_sarjor', 'v_kayip', 'v_vuruldum', 'v_bitti', 'v_buldum', 'v_siper', 'v_keskin', 'v_patron', 'v_kanat', 'v_kalkan', 'v_liman', 'x_kopek', 'x_isir', 'x_kopekol', 'x_tukur', 'x_patla', 'x_metal']) FILES[n] = n + '.mp3';
+for (const n of ['v_saldir', 'v_vur', 'v_ilerle', 'v_bomba', 'v_bomba2', 'v_sarjor', 'v_kayip', 'v_vuruldum', 'v_bitti', 'v_buldum', 'v_siper', 'v_keskin', 'v_patron', 'v_kanat', 'v_kalkan', 'v_liman', 'x_kopek', 'x_isir', 'x_kopekol', 'x_tukur', 'x_patla', 'x_metal', 'v_s1', 'v_s2', 'v_s3', 'v_s4', 'v_s5', 'v_s6', 'v_s7']) FILES[n] = n + '.mp3';
 const buf = {};
 function play(n, vol = 1, rate = 1, delay = 0) {
   if (!S.sound) return true; const a = ac(), b = buf[n]; if (!a || !b) return false;
   const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.playbackRate.value = rate * (.96 + Math.random() * .08); g.gain.value = vol; s.connect(g); g.connect(out(a)); s.start(a.currentTime + delay); return true;
 }
 export const ses = (n, v, r, d) => play(n, v, r, d);
+// kafadan unvanını komutan sesiyle söyler; öncekini keser ki üst üste binmesin
+let unvan = null;
+export function unvanSes(n) { const a = ac(), b = buf['v_s' + n]; if (!S.sound || !a || !b) return; try { unvan && unvan.stop(); } catch (e) { } const s = a.createBufferSource(), g = a.createGain(); unvan = s; s.buffer = b; g.gain.value = 1; s.connect(g); g.connect(out(a)); s.start(a.currentTime + .12); }
 function patch() { // örnek kayıt yüklüyse onu çal, değilse eski sentetik ses
   const old = { ...SFX }, set = (k, fn) => { SFX[k] = (...x) => { if (!fn(...x) && old[k]) old[k](...x); }; };
   set('tabanca', () => play('shot', .9));

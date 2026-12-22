@@ -194,7 +194,7 @@ function applySnap(m) {
 function got(m, p) {
   N.last = Date.now(); if (p) p.last = N.last; const f = H[m.t]; if (f && (!N.host || FROM.has(m.t))) f(m, p);
 }
-const FROM = new Set(['px', 'bye', 'gd', 'hb', 'hr', 'again', 'u', 'd', 'f', 'x', 'rv', 'rdy', 'pz', 'vc', 'vs']); // misafirden kabul edilenler
+const FROM = new Set(['px', 'bye', 'gd', 'hb', 'hr', 'again', 'u', 'd', 'f', 'x', 'rv', 'rdy', 'pz', 'vc', 'vs', 'sr']); // misafirden kabul edilenler
 const relay = (m, p) => { if (N.host) send(m, p); }, who = i => M.get(loc(i | 0));
 function stat(p, y, pi, hp, dn) { p.y = +y || 0; p.p = +pi || 0; if (dn && performance.now() < p.up) return; p.hp = Math.max(0, Math.min(100, +hp || 0)); if (dn && !p.dn) X.msg('🆘 ' + esc(p.name) + ' DÜŞTÜ', 'Kaldırmak için ona bak'); p.dn = !!dn; }
 const idOf = p => { for (const [i, q] of M) if (q === p) return i; return 0; };
@@ -202,6 +202,7 @@ const lift = p => { p.dn = false; p.hp = 50; p.up = performance.now() + 1500; };
 const byId = id => X.drones.find(d => d.id === id && !d.dead);
 const v3 = a => new THREE.Vector3(+a[0] || 0, +a[1] || 0, +a[2] || 0);
 const H = {
+  sr(m, p) { relay(m, p); X.unvan(Math.max(1, Math.min(99, m.n | 0)), String(m.ad || '').slice(0, 12)); }, // arkadaşın kafadan unvanı
   vc(m, p) { Ko.gelen(m, p); }, vs(m, p) { Ko.sesGel(m, p); },
   pj(m) { if (CO.cl && G.on) X.In.net.pj(m); }, px(m, p) { if (G.on) X.In.net.px(m); relay(m, p); }, vo(m) { if (CO.cl && G.on) X.In.net.vo(m); },
   ok(m) { if (!m.you) { leave(); DA.show('coMenu'); err('Oda sahibinin sürümü eski, oyununu güncellemesi gerekiyor.'); return; } N.me = m.you; N.mode = MN[m.mode] ? m.mode : 'zombi'; N.st = m.busy ? 'busy' : ''; err(''); DA.SFX.pick(); },
@@ -266,7 +267,7 @@ function flush() { if (hits.length) { send({ t: 'd', l: hits }); hits = []; } hi
 export function init(x) {
   X = x; ({ THREE, CO, G, DA } = x); ({ S, $ } = DA); ui();
   Object.assign(CO, {
-    yaz, sonuc, sifirla() { TB = {}; }, pick, clk: ckStep, rv(on) { rvOn = !!on; }, begin, tick, send, leave, hitMate, fall, loc, matePos, n: () => CO.on ? mates().length + 1 : 1, wait: () => N.host && !CO.on && [...M.values()].some(p => p.rd),
+    yaz, sonuc, seri(n) { send({ t: 'sr', n, ad: name() }); }, sifirla() { TB = {}; }, pick, clk: ckStep, rv(on) { rvOn = !!on; }, begin, tick, send, leave, hitMate, fall, loc, matePos, n: () => CO.on ? mates().length + 1 : 1, wait: () => N.host && !CO.on && [...M.values()].some(p => p.rd),
     wave() { if (!CO.cl) send({ t: 'w', n: G.wave }); if (G.down) up(50); },
     hit(d, n, head) { if (d.id) { hits.push([d.id, Math.round(n * 100) / 100, +head || 0]); if (hitT < 0) hitT = .03; if (d.hp - n <= 0) flush(); } },
     killed(d) { if (d.id) { if (CO.cl) dead.add(d.id); else send({ t: 'k', id: d.id }); } if (d.type === 'boss' && CO.cl) for (const o of X.drones) if (o.id && o.type !== 'can' && o.type !== 'altin') dead.add(o.id); },
