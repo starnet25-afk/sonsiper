@@ -450,7 +450,7 @@ async function travel(){ const w=G.wave+1, i=regionOf(w), run=G.run; G.state='tr
  const t0=performance.now(); await new Promise(r=>setTimeout(r,window.__manual?0:650));
  try{ await getMap(i); }catch(e){ console.warn('bölge',e); }
  if(!G.on||G.run!==run){ $('travel').classList.remove('on'); return; }
- for(const d of drones) scene.remove(d.g); drones.length=0; clearCorpses(); for(const p of PK.list) scene.remove(p.g); PK.list.length=0; for(const g of GR) scene.remove(g.g); GR.length=0; In&&In.clearP();
+ for(const d of drones) scene.remove(d.g); drones.length=0; clearCorpses(); for(const p of PK.list) scene.remove(p.g); PK.list.length=0; for(const g of GR) scene.remove(g.g); GR.length=0; In&&(In.clearP(),In.temizK());
  useMap(i,nightOf(w)); G.hp=Math.min(100,G.hp+30); for(const k in G.am) G.am[k].mags=Math.max(G.am[k].mags,START_MAGS[k]); ammo=WS.mag; reloadT=0; $('rbar').style.display='none'; updAmmo();
  if(!window.__manual) await new Promise(r=>setTimeout(r,Math.max(300,2200-(performance.now()-t0))));
  if(CO.on&&G.run===run){ if(CO.cl){ $('travel').classList.remove('on'); CO.arrived(w); return; } await CO.waitReady(w); }
@@ -679,6 +679,7 @@ function grenade(){ if(!G.on||G.paused||G.down||!(G.gren>0)||performance.now()-(
  setTimeout(()=>throwGren(p=>{ if(CO.on) CO.boom(p,0); Va.yakin(p,4.5); let k=0; for(const d of drones.slice()){ if(d.dead) continue; const r=d.T.car?In.uzak(d,p):d.g.position.distanceTo(p); if(r<4.5){ const n=Math.round(40*(1-r/4.5))+12; damage(d,n,false,null,false,p); popText(d.g.position.clone(),'-'+n,'#ffd54a'); k++; } } if(k){ G.hits++; hitMark(); Ex.ev('bomba',k); } hud(); }),230); }
 $('gren').onclick=e=>{ e.stopPropagation(); grenade(); };
 function nextWave(){
+ In&&In.temizK(); // önceki bölümün araç enkazı kalmasın
  G.gren=Math.min(3,(G.gren||0)+1);
  G.wave++; G.state='pre'; G.waveT=2.2; Ex.ev('dalga',G.wave);
  const fin=G.mode!=='bot'&&G.wave%7===0, boss=G.mode==='bot'?G.wave%5===0:G.wave%7===4; { let y=null; if(fin&&In&&mapOn&&G.mode!=='dron'){ const o=In.yol(); y=[]; for(let s=0;s<o.L+6;s+=1) y.push(o.at(s)); } Va.kur(G.wave,y); } if(fin){ G.gren=Math.min(4,(G.gren||0)+2); if(!G.down) G.hp=Math.max(G.hp,100); } grUI();
