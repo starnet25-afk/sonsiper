@@ -6,7 +6,7 @@ let S, save, ac, SFX, W, WK, showScr;
 
 // ---------- Sesler (CC0, sfx/LISANS.txt) ----------
 const FILES = { shot: 'pistol_shot', shot2: 'pistol_shot_alt', reload: 'gun_reload', click: 'gun_empty_click', boom: 'explosion', flesh: 'hit_flesh', flesh2: 'hit_flesh_2', step1: 'footstep_concrete_1', step2: 'footstep_concrete_2', step3: 'footstep_concrete_3', growl1: 'zombie_growl_1', growl2: 'zombie_growl_2', zhurt: 'zombie_hurt', zdie: 'zombie_death' };
-for (const n of ['v_saldir', 'v_vur', 'v_ilerle', 'v_bomba', 'v_bomba2', 'v_sarjor', 'v_kayip', 'v_vuruldum', 'v_bitti', 'v_buldum', 'v_siper', 'v_keskin', 'v_patron', 'v_kanat', 'v_kalkan', 'v_liman', 'x_kopek', 'x_isir', 'x_kopekol', 'x_tukur', 'x_patla', 'x_metal', 'v_s1', 'v_s2', 'v_s3', 'v_s4', 'v_s5', 'v_s6', 'v_s7']) FILES[n] = n + '.mp3';
+for (const n of ['v_saldir', 'v_vur', 'v_ilerle', 'v_bomba', 'v_bomba2', 'v_sarjor', 'v_kayip', 'v_vuruldum', 'v_bitti', 'v_buldum', 'v_siper', 'v_keskin', 'v_patron', 'v_kanat', 'v_kalkan', 'v_liman', 'x_kopek', 'x_isir', 'x_kopekol', 'x_tukur', 'x_patla', 'x_metal', 'v_sag','v_koru','v_bas','v_dagit','v_kacma','v_dayan','v_bacak','v_yandim','v_gul','v_zavalli','v_yeter','v_gomecem','v_bukadar','v_bitmedi','v_reis','v_yuru','v_arkadas','v_geri','v_teslim','v_aldir','v_s1', 'v_s2', 'v_s3', 'v_s4', 'v_s5', 'v_s6', 'v_s7']) FILES[n] = n + '.mp3';
 const buf = {};
 function play(n, vol = 1, rate = 1, delay = 0) {
   if (!S.sound) return true; const a = ac(), b = buf[n]; if (!a || !b) return false;

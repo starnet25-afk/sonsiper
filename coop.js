@@ -3,7 +3,7 @@ import * as His from './his.js';
 import * as Ko from './konus.js';
 import { WSPeer, PJ, USE_WS, PREFIX, peerOpts, netErr, esc, rutbe } from './mp.js';
 let X, THREE, CO, G, DA, S, $;
-const SITE = 'https://starnet25-afk.github.io/sonsiper', WEB = !window.Android, MAX = 4, PROTO = 4;
+const SITE = 'https://starnet25-afk.github.io/sonsiper', WEB = !window.Android, MAX = 4, PROTO = 5;
 const N = { auto: 0, peers: [], conn: null, host: false, code: '', me: 0, mode: 'zombi', st: '', tok: 0, last: 0 };
 // M: öteki oyuncular. Anahtar yerel numara: 0 her zaman "ben"; misafirde oda sahibi benim ağ numaramı alır (loc iki yönde de aynı işlem)
 const M = new Map(), loc = i => i === N.me ? 0 : i === 0 ? N.me : i;
@@ -157,7 +157,7 @@ function begin() { // newGame içinden
 const warm = () => X.warm && X.warm();
 // arkadaşların yerleri: çift/tek numaraya göre taraf seçilir ki iki kişide biri sağda biri solda görsün
 function seat() { side = N.me % 2 ? -1 : 1; [...M].sort((a, b) => a[0] - b[0]).filter(e => e[1].pl).forEach(([, p], i) => {
-  if (p.b) return; const k = [0, 1, 2].find(n => !bodies[n] || !bodies[n].used); if (k == null) return; let b = bodies[k]; if (!b) { b = bodies[k] = { g: X.Bm.build('bot'), w: X.siper() }; X.scene.add(b.g, b.w); b.g.traverse(o => { if (o.isSkinnedMesh && o.name === 'vanguard_Mesh') o.material.color.setHex(TINTS[k]); });
+  if (p.b) return; const k = [0, 1, 2].find(n => !bodies[n] || !bodies[n].used); if (k == null) return; let b = bodies[k]; if (!b) { b = bodies[k] = { g: X.Bm.build('bot'), w: X.siper() }; X.scene.add(b.g, b.w); b.g.traverse(o => { }); b.g.userData.z.mat.color.setHex(TINTS[k]);
     b.tag = document.createElement('div'); b.tag.className = 'coTag'; b.tag.style.color = COLS[k]; $('coTags').appendChild(b.tag); b.box = document.createElement('div'); b.box.className = 'coBox'; b.box.style.setProperty('--c', COLS[k]); b.box.innerHTML = '<span></span> <small></small><div class="coBar"><i></i></div>'; $('coBoxes').appendChild(b.box); }
   b.used = true; b.k = k; b.g.visible = b.w.visible = true; b.box.style.display = ''; b.tag.textContent = p.name; p.b = b; place(p); }); }
 function unseat(p) { const b = p.b; if (!b) return; p.b = null; b.used = false; b.g.visible = b.w.visible = false; b.box.style.display = b.tag.style.display = 'none'; }
@@ -172,14 +172,14 @@ function hitMate(d, dmg, k) { // düşman kime vuruyor? 0: bana, değilse arkada
 }
 function snap() {
   const to = mates().filter(p => !full(p.conn)); if (!to.length) return;
-  const T = TY(), l = X.drones.filter(d => !d.dead).map(d => { d.id = d.id || ++eid; const w = d.path && d.path[0]; const near = d.z && d.near; return [d.id, T.indexOf(d.type), r3(d.yaw), r3(d.elev), r3(d.dist), Math.round(d.hp * 10) / 10, Math.round(d.maxHp * 10) / 10, Math.round((d.charge || 0) * 100) / 100, near ? 1 : 0, w ? r3(w[0]) : 0, w ? r3(w[1]) : 0, ...(d.hu ? [X.In.code(d), d.up || 0] : [])]; });
+  const T = TY(), l = X.drones.filter(d => !d.dead).map(d => { d.id = d.id || ++eid; const w = d.path && d.path[0]; const near = d.z && d.near; return [d.id, T.indexOf(d.type), r3(d.yaw), r3(d.elev), r3(d.dist), Math.round(d.hp * 10) / 10, Math.round(d.maxHp * 10) / 10, Math.round((d.charge || 0) * 100) / 100, near ? 1 : 0, w ? r3(w[0]) : 0, w ? r3(w[1]) : 0, ...(d.hu ? [X.In.code(d), d.up || 0] : d.T.db ? [Math.round(d.sh || 0)] : [])]; });
   const m = { t: 's', T: Math.round(performance.now()), l, q: G.queue.length, sc: G.score, co: G.coinsRun, tb: tablo() }; for (const p of to) put(p.conn, m);
 }
 function applySnap(m) {
   if (!G.on || G.state === 'travel') return; const T = TY(), seen = new Set(), ts = m.T || performance.now(); ckIn(ts); G.queue = new Array(Math.min(200, m.q | 0)); G.score = m.sc; G.coinsRun = m.co; if (m.tb) TB = m.tb; G.state = G.state === 'pre' ? 'fight' : G.state;
   for (const a of m.l) { const id = a[0]; if (dead.has(id)) continue; seen.add(id); let d = X.drones.find(q => q.id === id && !q.dead);
     if (!d) { if (!X.TYPES[T[a[1]]]) continue; X.spawn(T[a[1]]); d = X.drones[X.drones.length - 1]; d.id = id; d.path = null; d.entry = false; d.yaw = a[2]; d.elev = a[3]; d.dist = a[4]; d.hp = a[5]; d.buf = []; if (d.hu) d.bub = null; }
-    d.buf.push([ts, a[2], a[3], a[4]]); if (d.buf.length > 14) d.buf.shift(); d.hp = Math.min(d.hp, a[5]); d.maxHp = a[6]; if (a[7] > 0 && !(d.charge > 0) && !d.z) DA.SFX.charge(); d.charge = a[7]; d.near = !!a[8]; if (d.z) d.path = a[9] || a[10] ? [[a[9], a[10]]] : null; if (d.hu) { X.In.fromCode(d, a[11] | 0); d.up = a[12] || 0; } }
+    d.buf.push([ts, a[2], a[3], a[4]]); if (d.buf.length > 14) d.buf.shift(); d.hp = Math.min(d.hp, a[5]); d.maxHp = a[6]; if (a[7] > 0 && !(d.charge > 0) && !d.z) DA.SFX.charge(); d.charge = a[7]; d.near = !!a[8]; if (d.z) d.path = a[9] || a[10] ? [[a[9], a[10]]] : null; if (d.hu) { X.In.fromCode(d, a[11] | 0); d.up = a[12] || 0; } else if (d.T.db) d.sh = a[11] || 0; }
   for (const d of X.drones) if (d.id && !d.dead && !seen.has(d.id)) { if (d.type === 'kamikaze') X.explodeAt(d, true); else { d.dead = true; X.scene.remove(d.g); if (d.hu) X.In.gone(d); } }
   X.hud();
 }
@@ -188,7 +188,7 @@ function applySnap(m) {
 function got(m, p) {
   N.last = Date.now(); if (p) p.last = N.last; const f = H[m.t]; if (f && (!N.host || FROM.has(m.t))) f(m, p);
 }
-const FROM = new Set(['px', 'bye', 'gd', 'hb', 'hr', 'again', 'u', 'd', 'f', 'x', 'rv', 'rdy', 'pz', 'vc', 'vs', 'sr']); // misafirden kabul edilenler
+const FROM = new Set(['px', 'bye', 'gd', 'hb', 'hr', 'again', 'u', 'd', 'f', 'x', 'rv', 'rdy', 'pz', 'vc', 'vs', 'sr', 'vr']); // misafirden kabul edilenler
 const relay = (m, p) => { if (N.host) send(m, p); }, who = i => M.get(loc(i | 0));
 function stat(p, y, pi, hp, dn) { p.y = +y || 0; p.p = +pi || 0; if (dn && performance.now() < p.up) return; p.hp = Math.max(0, Math.min(100, +hp || 0)); if (dn && !p.dn) X.msg('🆘 ' + esc(p.name) + ' DÜŞTÜ', 'Kaldırmak için ona bak'); p.dn = !!dn; }
 const idOf = p => { for (const [i, q] of M) if (q === p) return i; return 0; };
@@ -217,13 +217,14 @@ const H = {
   tr(m) { if (CO.cl && G.on) { here = false; pend = 0; G.wave = m.w - 1; X.travel(); } },
   rdy(m, p) { p.rdy = m.w; },
   k(m) { const d = byId(m.id); if (d && m.b && CO.cl) { dead.add(m.id); X.explodeAt(d); } else if (d && CO.cl) X.kill(d, true); else if (CO.cl) dead.add(m.id); },
-  d(m, p) { if (N.host && G.on) for (const [id, n, h] of m.l) { const d = byId(id); if (d && n > 0 && n < 2000) { killer = idOf(p); X.damage(d, n, h === 1 || h === true, null, true, h === 2); killer = 0; } } X.hud(); },
-  za(m) { const d = byId(m.id); if (!d || !d.z || !CO.cl) return; if (d.hu) { X.In.strike(d); return; } if (d.type === 'ztukur') { d.g.userData.z.spit = .75; return; } X.Zm.attack(d.g); d.type === 'zkopek' ? DA.SFX.kopek(1) : DA.SFX.groan(1); },
+  d(m, p) { if (N.host && G.on) for (const [id, n, h] of m.l) { const d = byId(id); if (d && n > 0 && n < 2000) { killer = idOf(p); X.damage(d, n, d.T.car ? +h || 0 : h === 1 || h === true, null, true, h === 2); killer = 0; } } X.hud(); },
+  za(m) { const d = byId(m.id); if (!d || !d.z || !CO.cl) return; if (d.hu) { X.In.strike(d); return; } if (d.type === 'ztukur') { d.g.userData.z.spit = .75; return; } if (m.k) { X.Zm.kukre(d.g); His.at(d.g.position, () => X.Ex.ses('growl1', 1, .5)); DA.shake(7); return; } X.Zm.attack(d.g); d.type === 'zkopek' ? DA.SFX.kopek(1) : DA.SFX.groan(1); },
   h(m) { if (!CO.cl || !G.on) return; const d = byId(m.id), all = m.m < 0, to = all ? 0 : loc(m.m | 0), me = !to;
     if (d && m.k === 'l') { const a = d.g.position.clone(), b = me ? X.camera.position.clone().add(new THREE.Vector3(0, -.35, 0)) : matePos(to); d.charge = 0; X.beam(a, b, 0xff3020, .25); X.beam(a, b, 0xffb0a0, .12); X.flash(a, 0xff3020, d.T.size * 2.5, .25); DA.SFX.laser(); }
     if (d && m.k === 'b') { const a = X.In.muzzle(d.g), o = m.n ? .12 : .9, b = (me ? X.camera.position.clone() : matePos(to)).add(new THREE.Vector3((Math.random() - .5) * 2 * o, m.n ? -.25 : Math.random() - .3, (Math.random() - .5) * 2 * o)); X.beam(a, b, 0xffd27a, .09); X.flash(a, 0xffb347, .6, .08); X.Bm.kick(d.g); d.type === 'ikeskin' ? DA.SFX.keskin() : DA.SFX.bot(); }
     if (me && m.n > 0) { if (m.k === 'z') { d && d.type === 'zkopek' ? DA.SFX.isir() : DA.SFX.claw(); X.clawMark(); DA.shake(9); } His.kim(d ? d.g.position : null); X.hurt(m.n, true); } },
   f(m, p) { if (N.host) { m = { ...m, i: idOf(p) }; send(m, p); } const q = N.host ? p : who(m.i); if (!q || !q.b || q.dn) return; const g = q.b.g, a = X.Bm.muzzle(g); X.beam(a, v3(m.e), 0xffe9a0, .07); X.flash(a, 0xffb347, .5, .07); X.Bm.kick(g); His.at(a, DA.SFX.bot); },
+  vr(m, p) { relay(m, p); X.varil(m.i | 0); },
   x(m, p) { relay(m, p); X.boomFx(v3(m.p), m.b); },
   rv(m) { if (N.host && m.i) { const q = M.get(m.i | 0); if (q && q.pl && q.dn) { lift(q); put(q.conn, { t: 'rv', i: m.i }); } return; } if (G.on && G.down) up(50); },
   pz(m, p) { relay(m, p); if (m.on) X.pause(true); else X.resume(true); },
@@ -264,7 +265,7 @@ export function init(x) {
     yaz, sonuc, seri(n) { send({ t: 'sr', n, ad: name() }); }, sifirla() { TB = {}; }, pick, clk: ckStep, rv(on) { rvOn = !!on; }, begin, tick, send, leave, hitMate, fall, loc, matePos, n: () => CO.on ? mates().length + 1 : 1, wait: () => N.host && !CO.on && [...M.values()].some(p => p.rd),
     wave() { if (!CO.cl) send({ t: 'w', n: G.wave }); if (G.down) up(50); },
     hit(d, n, head) { if (d.id) { hits.push([d.id, Math.round(n * 100) / 100, +head || 0]); if (hitT < 0) hitT = .03; if (d.hp - n <= 0) flush(); } },
-    killed(d) { if (d.id) { if (CO.cl) dead.add(d.id); else send({ t: 'k', id: d.id }); } if (d.type === 'boss' && CO.cl) for (const o of X.drones) if (o.id && o.type !== 'can' && o.type !== 'altin') dead.add(o.id); },
+    killed(d) { if (d.id) { if (CO.cl) dead.add(d.id); else send({ t: 'k', id: d.id }); } if (d.T.db && CO.cl) for (const o of X.drones) if (o.id && o.type !== 'can' && o.type !== 'altin') dead.add(o.id); },
     shot(e) { if (shotT <= 0) { shotT = .11; send({ t: 'f', e: [r3(e.x), r3(e.y), r3(e.z)] }); } },
     boom(p, b) { send({ t: 'x', p: [r3(p.x), r3(p.y), r3(p.z)], b }); },
     arrived(w) { here = true; if (G.down) up(50); send({ t: 'rdy', w }); if (pend) { const n = pend; pend = 0; H.w({ n }); } },

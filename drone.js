@@ -40,7 +40,7 @@ function parts(type, s) { // { body, accent (Kit), props:[[x,y,z,r]], eye:[x,y,z
     a.cyl(s * .157, s * .06, carbon, 0, -s * .2, s * .36, 'z', 24); tube(k, V(0, -s * .2, s * .72), V(0, -s * .2, s * .9), s * .012, s * .012, bright, 6);
     for (const x of [-1, 1]) { const g = new THREE.BoxGeometry(s * .03, s * .2, s * .18); g.rotateZ(x * .8); g.translate(x * s * .15, -s * .32, -s * .46); k.put(g, olive); }
     gimbal(k, s, s * .1, s * .36, .085); antenna(k, s, s * .08, s * .2, -s * .34, .4); antenna(k, s, -s * .08, s * .2, -s * .34, .4); eye = [0, s * .1, s * .47, s * .03];
-  } else if (type === 'boss') { // ağır silahlı altılı
+  } else if (type === 'boss' || type === 'dbos') { // ağır silahlı altılı
     const hex = (r, sq) => Array.from({ length: 8 }, (_, i) => { const t = i / 8 * Math.PI * 2 + Math.PI / 8; return [Math.cos(t) * r * s, Math.sin(t) * r * sq * s]; });
     plate(k, hex(.6, 1.05), s * .16, 0, armorD, s * .04); plate(k, hex(.52, 1.0), s * .14, s * .13, armor, s * .045); plate(k, hex(.4, .95), s * .12, -s * .13, armorD, s * .035);
     a.put((() => { const g = new THREE.SphereGeometry(s * .3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, .55, 1.2); g.translate(0, s * .19, -s * .02); return g; })(), carbon);
@@ -48,7 +48,8 @@ function parts(type, s) { // { body, accent (Kit), props:[[x,y,z,r]], eye:[x,y,z
     for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2, x = Math.sin(t) * 1.08, z = Math.cos(t) * 1.08; arm(x, z, s * .03, .34); ring(k, s * .37, s * .022, x * s, s * .22, z * s, armorD); a.box(s * .13, s * .04, s * .13, carbon, x * s * .7, s * .1, z * s * .7, s * .012); }
     for (const x of [-1, 1]) { gunPod(k, s, x * s * .34, -s * .25, s * .3); gunPod(k, s, x * s * .5, -s * .2, s * .18); k.box(s * .1, s * .09, s * .3, M.black, x * s * .2, -s * .24, -s * .25, s * .015); }
     for (let i = 0; i < 6; i++) k.box(s * .5, s * .012, s * .022, M.hole, 0, s * .215, -s * .3 - i * s * .034, 0);
-    gimbal(k, s, -s * .31, s * .1, .15); antenna(k, s, s * .2, s * .2, -s * .38, .42); antenna(k, s, -s * .2, s * .2, -s * .38, .42); skids(k, s, s * .46, -s * .56); eye = [0, -s * .31, s * .29, s * .055];
+    gimbal(k, s, -s * .31, s * .1, .15); antenna(k, s, s * .2, s * .2, -s * .38, .42); antenna(k, s, -s * .2, s * .2, -s * .38, .42); skids(k, s, s * .46, -s * .56); if (type === 'dbos') { for (const x of [-1, 1]) { for (let i = 0; i < 3; i++) { k.cyl(s * .06, s * .5, olive, x * s * (.62 + i * .14), -s * .34, s * .05, 'z', 14); const g = new THREE.ConeGeometry(s * .06, s * .16, 14); g.rotateX(Math.PI / 2); g.translate(x * s * (.62 + i * .14), -s * .34, s * .38); a.put(g, carbon); } k.box(s * .46, s * .05, s * .3, armorD, x * s * .76, -s * .25, s * .05, s * .012); plate(k, [[x * .3, .2], [x * .75, .05], [x * .7, .5], [x * .3, .75]].map(p => [p[0] * s, p[1] * s]), s * .1, s * .17, armor, s * .03); } ring(k, s * .82, s * .04, 0, s * .02, 0, armorD); a.cyl(s * .14, s * .1, carbon, 0, s * .38, -s * .02, 'y', 20); }
+    eye = [0, -s * .31, s * .29, s * .055];
   } else { // dörtlü: mini / normal / zırhlı / can / altın
     const big = type === 'zirhli', shell = type === 'can' ? white : type === 'altin' ? gold : big ? armor : type === 'mini' ? armor : olive;
     plate(k, [[-.2, -.52], [.2, -.52], [.36, -.24], [.34, .24], [.18, .5], [-.18, .5], [-.34, .24], [-.36, -.24]].map(p => [p[0] * s, p[1] * s]), s * .14, 0, armorD, s * .035);

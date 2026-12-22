@@ -1,49 +1,20 @@
-// Dron Avcısı - zombi modeli (gövde/animasyon: Mixamo "Vanguard", three.js örnek modeli; yüz ve boya: burada üretilir)
+// Dron Avcısı - zombi modeli (gövde: Rocketbox, insan-model/; hareket: Mixamo)
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './addons/GLTFLoader.js';
 import { clone as skClone } from './addons/SkeletonUtils.js';
+import * as Bm from './bot.js';
 
 export const H = 1.83; // model boyu (m)
-let src = null, clips = {}, face = null, mats = [], dog = null, dogClips = {}, belly = null;
+let dog = null, dogClips = {}, belly = null;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-function rot(img, tint, seed) { // zırh dokusunu çürük, kirli ve kanlı yap
-  const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.drawImage(img, 0, 0, n, n);
-  const im = x.getImageData(0, 0, n, n), d = im.data;
-  for (let i = 0; i < d.length; i += 4) { const l = (d[i] * .4 + d[i + 1] * .45 + d[i + 2] * .15) / 255, k = l * l * .95 + l * .32, red = d[i] - d[i + 1] > 90; d[i] = red ? 70 : 255 * k * tint[0]; d[i + 1] = red ? 12 : 255 * k * tint[1]; d[i + 2] = red ? 10 : 255 * k * tint[2]; }
-  x.putImageData(im, 0, 0); let s = seed; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${18 + R() * 22 | 0},${15 + R() * 14 | 0},${8 + R() * 8 | 0},${.1 + R() * .22})`; x.beginPath(); x.ellipse(R() * n, R() * n, 3 + R() * 26, 2 + R() * 12, R() * 6, 0, 7); x.fill(); }
-  for (let i = 0; i < 46; i++) { const px = R() * n, py = R() * n, r = 4 + R() * 17; const col = `rgba(${70 + R() * 45 | 0},${2 + R() * 6 | 0},4,${.55 + R() * .35})`; x.fillStyle = col; x.beginPath(); for (let j = 0; j < 14; j++) { const a = j / 14 * 6.283, q = r * (.55 + R() * .8); x.lineTo(px + Math.cos(a) * q, py + Math.sin(a) * q); } x.fill();
-    for (let j = 0; j < 6; j++) { x.beginPath(); x.arc(px + (R() - .5) * r * 4, py + (R() - .5) * r * 4, .8 + R() * 2.4, 0, 7); x.fill(); } if (R() < .5) x.fillRect(px - 1.5, py, 2 + R() * 2, r * (1 + R() * 2)); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; return t; }
-
-function mkFace() { // kafatasına yakın zombi yüzü; yerel eksen: +Z yüzün baktığı yön, birim ~metre
-  const g = new THREE.SphereGeometry(1, 64, 56), p = g.attributes.position, col = new Float32Array(p.count * 3), v = new THREE.Vector3();
-  const G = (x, y, cx, cy, sx, sy) => Math.exp(-((x - cx) ** 2 / (sx * sx) + (y - cy) ** 2 / (sy * sy)));
-  const ns = (a, b, c) => Math.sin(a * 23 + Math.sin(b * 31) * 2) * Math.sin(b * 27 + c * 19) * Math.sin(c * 21 + a * 13);
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const fx = v.x, fy = v.y, front = v.z > 0 ? 1 : 0, ax = Math.abs(fx);
-    let z = v.z, sock = G(ax, fy, .36, .2, .2, .17) * front, nose = G(fx, fy, 0, -.1, .1, .16) * front, bridge = G(fx, fy, 0, .1, .1, .2) * front, brow = G(ax, fy, .34, .43, .3, .09) * front, cheek = G(ax, fy, .55, -.12, .2, .14) * front, hollow = G(ax, fy, .56, -.45, .18, .2) * front, mouth = G(fx, fy, 0, -.53, .33, .15) * front;
-    z += -sock * .5 + bridge * .12 - nose * .26 + brow * .13 + cheek * .13 - hollow * .28 - mouth * .34; const w = 1 - Math.max(0, -fy - .2) * .3; const nn = ns(fx, fy, v.z);
-    p.setXYZ(i, fx * .078 * w + nn * .0007, fy * .108, z * .082 + nn * .0012);
-    const dark = Math.min(1, sock * 1.15 + nose * 1.0 + mouth * 1.25), blood = Math.min(1, G(fx, fy, .05, -.72, .5, .26) * 1.1 * (.6 + .5 * nn) + (nn > .55 ? .5 : 0)) * front, t = .85 + nn * .25 - hollow * .35;
-    let r = .15 * t, gg = .165 * t, b = .095 * t; r += (.22 - r) * blood; gg += (.012 - gg) * blood; b += (.01 - b) * blood; const k = 1 - dark * .96; col[i * 3] = r * k; col[i * 3 + 1] = gg * k; col[i * 3 + 2] = b * k; }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-  const f = new THREE.Group(); f.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55 })));
-  const tm = new THREE.MeshStandardMaterial({ color: 0x9a8c5e, roughness: .4 }); // dişler
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) { if ((i * 5 + r * 3) % 7 === 3) continue; const a = (i - 4) * .13, t = new THREE.Mesh(new THREE.ConeGeometry(.0042, r ? .015 : .018, 6), tm); t.position.set(Math.sin(a) * .058, r ? -.069 : -.046, .062 + Math.cos(a) * .006 - Math.abs(i - 4) * .0016); t.rotation.set(r ? 0 : Math.PI, 0, (i % 3 - 1) * .12); f.add(t); }
-  const em = new THREE.MeshBasicMaterial({ color: 0xffe9a0 }), gm = new THREE.SpriteMaterial({ map: glow(), color: 0xff7a1a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .75 });
-  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.0085, 12, 8), em); e.position.set(s * .027, .021, .054); f.add(e); const q = new THREE.Sprite(gm); q.scale.setScalar(.06); q.position.set(s * .027, .021, .068); f.add(q); }
-  return f; }
 function glow() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 function shadowTex() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 let shM = null;
 
-const human = new Promise((ok, no) => new GLTFLoader().load('./models/zombi.glb', g => {
-  src = g.scene; for (const a of g.animations) clips[a.name] = a;
-  let img = null; src.traverse(o => { if (o.name === 'vanguard_visor') o.visible = false; if (o.isSkinnedMesh && o.name === 'vanguard_Mesh') img = o.material.map.image; });
-  const T = [[.62, .68, .5], [.78, .62, .48], [.6, .58, .52], [.74, .47, .4]]; mats = T.map((t, i) => new THREE.MeshStandardMaterial({ map: rot(img, t, 77 + i * 991), roughness: .85, metalness: .05 }));
-  face = mkFace(); belly = mkBelly(); ok();
-}, undefined, no));
+const human = Bm.ready.then(() => { belly = mkBelly(); });
+const MOD = ['z1', 'z2', 'z3', 'z4']; export const hazir = () => Bm.yukle(MOD), hazirMi = () => Bm.varMi(MOD);
+const em = () => new THREE.SpriteMaterial({ map: glow(), color: 0xffb03a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .6 }); let gozM = null, gozK = null;
 
 // ---------- Zombi köpek (iskelet: Khronos "Fox", model PixelMannen CC0, animasyon tomkranis CC BY 4.0) ----------
 // az üçgenli gövde iki kez bölünüp yuvarlatılır; tüyler dökülmüş, etli ve kanlı deri köşe renkleriyle boyanır
@@ -94,29 +65,29 @@ function aim(root, bone, dir) { // kemiği (yerel +Y) model uzayındaki yöne ç
 // g: merkezi göğüs hizasında; g.lookAt(oyuncu) ile yüzü oyuncuya döner (+Z ileri)
 export function build(kind) {
   if (kind === 'zkopek') return buildDog();
-  const fat = kind === 'zsisko', spit = kind === 'ztukur', g = new THREE.Group(), sc = kind === 'zdev' ? 1.38 : spit ? 1.08 : rnd(.95, 1.05), body = new THREE.Group(), m = skClone(src); g.add(body); body.add(m); m.rotation.y = Math.PI; body.scale.setScalar(sc); body.position.y = -1.05 * sc;
-  const mat = mats[kind === 'zdev' ? 3 : kind === 'zkosan' ? 1 : (Math.random() < .5 ? 0 : 2)].clone(), B = {}; if (spit) mat.color.setHex(0x9ae06a); if (fat) { mat.color.setHex(0xd8d09a); body.scale.set(sc * 1.32, sc, sc * 1.32); } else if (spit) body.scale.set(sc * .86, sc, sc * .86);
-  m.traverse(o => { if (o.isBone) B[o.name.replace('mixamorig', '')] = o; if (o.isSkinnedMesh) { o.frustumCulled = false; if (o.visible) o.material = mat; } });
-  const f = face.clone(); f.scale.set(82, 82, 82); f.position.set(0, 10.1, 9.8); B.Head.add(f);  // Head kemiği cm ölçeğinde
-  if (fat) { const b = new THREE.Mesh(belly, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, emissive: 0x3a1c04, emissiveIntensity: .6 })); b.scale.set(27, 29, 25); b.position.set(0, 6, 9); B.Spine.add(b); f.scale.set(74, 80, 74); g.userData.belly = b; }
+  const fat = kind === 'zsisko', spit = kind === 'ztukur', dev = kind === 'zdev' || kind === 'zbos', g = new THREE.Group(), sc = kind === 'zbos' ? 1.62 : dev ? 1.38 : spit ? 1.08 : rnd(.95, 1.05), body = new THREE.Group(), { w, m, B, mat } = Bm.govde(dev ? 'z4' : fat ? 'z3' : kind === 'zkosan' ? 'z2' : MOD[Math.random() * 3 | 0]); g.add(body); body.add(w); w.rotation.y = Math.PI; body.scale.setScalar(sc); body.position.y = -1.05 * sc;
+  if (dev) body.scale.set(sc * 1.16, sc, sc * 1.16); if (spit) mat.color.setHex(0xb4f08a); if (fat) { mat.color.setHex(0xe0d8a8); body.scale.set(sc * 1.32, sc, sc * 1.32); } else if (spit) body.scale.set(sc * .86, sc, sc * .86);
+  gozM = gozM || em(); if (!gozK) { gozK = em(); gozK.color.setHex(0xff2010); gozK.opacity = .95; } const goz = []; for (const s of [-1, 1]) { const q = new THREE.Sprite(dev ? gozK : gozM); q.scale.setScalar(dev ? 7 : 4.5); q.position.set(s * 3.5, 10.9, 11.6); B.Head.add(q); goz.push(q); }
+  if (fat) { const b = new THREE.Mesh(belly, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38, emissive: 0x3a1c04, emissiveIntensity: .6 })); b.scale.set(27, 29, 25); b.position.set(0, 6, 9); B.Spine.add(b); g.userData.belly = b; }
   if (spit) { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: 0x7dff2a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .8 })); q.scale.setScalar(16); q.position.set(0, 5.4, 17.5); B.Head.add(q); g.userData.maw = q;
     const am = new THREE.MeshBasicMaterial({ color: 0x86e832, transparent: true, opacity: .8 }); for (let i = 0; i < 5; i++) { const t = new THREE.Mesh(new THREE.CapsuleGeometry(.45, 3 + (i * 7 % 5) * 1.6, 3, 6), am); t.position.set(-2.6 + i * 1.3, -.5 - (i * 7 % 5), 17); B.Head.add(t); } }
-  const mix = new THREE.AnimationMixer(m), run = kind === 'zkosan', act = mix.clipAction(clips[run ? 'Run' : 'Walk']); act.timeScale = run ? .95 : kind === 'zdev' ? .62 : rnd(.62, .8); act.time = Math.random(); act.play();
+  const mix = new THREE.AnimationMixer(m), run = kind === 'zkosan', act = mix.clipAction(Bm.klip(run ? 'Run' : 'Walk')); act.timeScale = run ? .95 : dev ? .62 : rnd(.62, .8); act.time = Math.random(); act.play();
   if (!shM) shM = new THREE.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false }); const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.5 * sc, 1.5 * sc), shM); sh.rotation.x = -Math.PI / 2; sh.position.y = -1.04 * sc; g.add(sh);
-  const st = { mix, act, B, m, mat, sc, body, sh, ph: Math.random() * 6, atk: 0, hit: 0, side: Math.random() < .5 ? 1 : -1, tilt: rnd(.12, .4) * (Math.random() < .5 ? 1 : -1) }; g.userData.z = st; return g; }
+  const st = { goz, dev, mix, act, B, m, mat, sc, body, sh, ph: Math.random() * 6, atk: 0, hit: 0, side: Math.random() < .5 ? 1 : -1, tilt: rnd(.12, .4) * (Math.random() < .5 ? 1 : -1) }; g.userData.z = st; return g; }
 
 export function anim(g, dt, near) { const s = g.userData.z; s.ph += dt; if (s.dog) { animDog(s, dt, near); return; } if (g.userData.belly) { const k = 1 + .045 * Math.sin(s.ph * 5) + (s.swell || 0) * .5; g.userData.belly.scale.set(27 * k, 29 * k, 25 * k); g.userData.belly.material.emissiveIntensity = .6 + (s.swell || 0) * 5; } if (g.userData.maw) g.userData.maw.material.opacity = .35 + (s.spit > 0 ? .65 : .12 * Math.sin(s.ph * 6)); s.spit = Math.max(0, (s.spit || 0) - dt); s.act.paused = near; if (s.base) for (const n in s.base) s.B[n].quaternion.copy(s.base[n]); s.mix.update(dt * (s.hit > 0 ? .3 : 1)); s.hit = Math.max(0, s.hit - dt); s.atk = Math.max(0, s.atk - dt);
   if (!s.base) { s.base = {}; for (const n of ['Spine', 'Spine1', 'Head', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand']) s.base[n] = new THREE.Quaternion(); } for (const n in s.base) s.base[n].copy(s.B[n].quaternion);
   const B = s.B, w = Math.sin(s.ph * 2.3), a = s.atk > 0 ? Math.sin(Math.PI * (1 - s.atk / .55)) : 0; // a: pençe savurma
-  B.Spine.rotateX(.16 + a * .22 - (s.hit > 0 ? .4 : 0)); B.Spine1.rotateZ(w * .06); B.Head.rotateZ(s.tilt + w * .05); B.Head.rotateX(-.12 - a * .2);
+  const kk = s.kuk > 0 ? Math.min(1, s.kuk * 4, (1.4 - s.kuk) * 5) : 0; s.kuk = Math.max(0, (s.kuk || 0) - dt); B.Spine.rotateX(.16 + a * .22 - (s.hit > 0 ? .4 : 0) - .5 * kk); B.Spine1.rotateY(s.hit > 0 ? (s.hy || 0) * .5 : 0); B.Spine1.rotateZ(w * .06); B.Head.rotateZ(s.tilt + w * .05); B.Head.rotateX(-.12 - a * .2 - .35 * kk + (kk ? .06 * Math.sin(s.ph * 40) : 0));
   for (const k of [1, -1]) { const L = k > 0, n = L ? 'Left' : 'Right', me = L === (s.side > 0), up = me ? a : a * .3, lz = L ? .0 : .16; // model uzayı: ileri -Z, sol taraf -X
     const sx = L ? -1 : 1; aim(s.m, B[n + 'Arm'], new THREE.Vector3(sx * (.3 + up * .25), -.34 + up * 1.1 + w * k * .06 + lz, -1)); aim(s.m, B[n + 'ForeArm'], new THREE.Vector3(sx * (-.1 - up * .3), .02 + up * .5 - lz + Math.sin(s.ph * 1.7 + k) * .08 - (s.atk > 0 && s.atk < .27 && me ? 1.1 : 0), -1));
-    aim(s.m, B[n + 'Hand'], new THREE.Vector3(sx * -.1, -.45 + up * .3, -1)); } }
+    aim(s.m, B[n + 'Hand'], new THREE.Vector3(sx * -.1, -.45 + up * .3, -1)); if (kk > .3) { aim(s.m, B[n + 'Arm'], new THREE.Vector3(sx, .15, -.1)); aim(s.m, B[n + 'ForeArm'], new THREE.Vector3(sx * .5, .8, -.5)); } } }
 function animDog(s, dt, near) { s.hit = Math.max(0, s.hit - dt); s.atk = Math.max(0, s.atk - dt); s.act.timeScale = near ? .28 : 1.22; s.mix.update(dt * (s.hit > 0 ? .3 : 1));
   const a = s.atk > 0 ? Math.sin(Math.PI * (1 - s.atk / .55)) : 0; s.body.position.set(0, -1.05 * s.sc + a * .95, a * .4); s.body.rotation.x = -a * .5; s.B.Neck.rotateZ(Math.sin(s.ph * 9) * (near ? .1 : .03)); s.sh.position.z = a * .5; }
 export function attack(g) { const s = g.userData.z; s.atk = .55; s.side *= -1; }
-export function hitZ(g) { g.userData.z.hit = .22; }
-export function flash(g, on) { const m = g.userData.z.mat; m.emissive.setHex(on ? 0x360604 : 0); }
+export function hitZ(g) { const s = g.userData.z; s.hit = s.dev ? .1 : .24; s.hy = Math.random() < .5 ? -1 : 1; }
+export function kukre(g) { g.userData.z.kuk = 1.4; }
+export function flash(g, on) { const m = g.userData.z.mat; m.emissive.setHex(on ? 0xa03020 : 0); }
 // devrilme: t 0..1
-export function fall(g, t) { const s = g.userData.z, k = Math.min(1, t * 1.6), e = k * k * (2 - k); if (s.dog) { s.body.rotation.set(0, 0, e * 1.5); s.body.position.set(0, -1.05 * s.sc + e * .13, 0); if (t > .75) g.position.y -= .02; return; } s.body.rotation.x = -e * Math.PI / 2 * .97; s.body.position.y = -1.05 * s.sc + e * .14; s.sh.scale.set(1, 1 + e * .6, 1); if (t > .75) g.position.y -= .02; }
+export function fall(g, t) { if (g.userData.z.insan) return Bm.fall(g, t); const s = g.userData.z, k = Math.min(1, t * 1.6), e = k * k * (2 - k); if (s.dog) { s.body.rotation.set(0, 0, e * 1.5); s.body.position.set(0, -1.05 * s.sc + e * .13, 0); if (t > .75) g.position.y -= .02; return; } s.yon = s.yon || (Math.random() < .5 ? -1 : 1); s.body.rotation.x = s.yon * e * Math.PI / 2 * .97; if (s.sv) { s.p0 = s.p0 || g.position.clone(); const u = Math.min(1, t * 1.5); g.position.x = s.p0.x + s.sv.x * u; g.position.z = s.p0.z + s.sv.z * u; } s.body.position.y = -1.05 * s.sc + e * .14; s.sh.scale.set(1, 1 + e * .6, 1); if (t > .75) g.position.y -= .02; }
 export function free(g) { g.userData.z.mix.stopAllAction(); g.userData.z.mat.dispose(); }
