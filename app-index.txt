@@ -436,10 +436,20 @@ const qTarget=new THREE.Quaternion(), qYaw=new THREE.Quaternion(), euler=new THR
 let ori=null, gotOri=false, yawOff=0, fingerYaw=0, fingerPitch=0, pitchOff=0;
 // iPhone: hareket sensörü izni ilk dokunuşta istenir
 addEventListener('click',()=>{ for(const E of [window.DeviceOrientationEvent,window.DeviceMotionEvent]) if(E&&E.requestPermission) E.requestPermission().catch(()=>{}); },{capture:true,once:true});
+// Jiroskopu olmayan cihaz (ör. MatePad 11.5): sağa sola dönüş ölçülemez, onun yerine direksiyon gibi eğerek dönülür.
+let egik=null, jyok=0, egim0=null, egimP=0;
+addEventListener('devicemotion',e=>{ const a=e.accelerationIncludingGravity, r=e.rotationRate; if(!a||a.x==null) return;
+ if(r&&r.alpha!=null){ jyok=-1; egik=null; return; } if(jyok<0||++jyok<8) return;
+ const n=Math.hypot(a.x,a.y,a.z)||1, v=[a.x/n,a.y/n,a.z/n]; if(!egik) egik=v; else for(let i=0;i<3;i++) egik[i]+=(v[i]-egik[i])*.25; });
+const egimle=()=>!!(S.gyro&&egik);
+function egimStep(dt){ if(!egimle()){ egimP=0; return; } const t=screenAngle(), sx=egik[0]*Math.cos(t)-egik[1]*Math.sin(t), ust=Math.asin(Math.max(-1,Math.min(1,-egik[2])));
+ if(egim0===null) egim0=ust; egimP=Math.max(-.9,Math.min(.9,ust-egim0));
+ if(!G.on||G.paused||G.state==='travel') return;
+ const k=Math.min(1,Math.max(0,Math.abs(sx)-.12)/.43); if(k) fingerYaw+=Math.sign(sx)*Math.pow(k,1.4)*2.4*SENS[S.sens??1]/zAll()*dt; }
 addEventListener('deviceorientation',e=>{ if(e.alpha==null&&e.beta==null) return; ori=e; gotOri=true; });
 function screenAngle(){ return ((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180; }
 const D2R=Math.PI/180;
-function useGyro(){ return S.gyro && gotOri; }
+function useGyro(){ return S.gyro && gotOri && !egik; }
 function updateCamQuat(dt){ H.cam0(); camQ(dt); H.cam1(dt); Gun3D.look(camera.quaternion,dt); }
 function camQ(dt){
  stickStep(dt); keyLook(dt);
@@ -450,12 +460,12 @@ function camQ(dt){
   if(!manualLook()) pitchOff=0; else if(pitchOff){ XAX.set(0,0,-1).applyQuaternion(qTarget); XAX.set(-XAX.z,0,XAX.x); if(XAX.lengthSq()>1e-4) qTarget.premultiply(q0.setFromAxisAngle(XAX.normalize(),pitchOff)); }
   if(camera.quaternion.angleTo(qTarget)>1.2) camera.quaternion.copy(qTarget); else camera.quaternion.slerp(qTarget,Math.min(1,dt*22));
  } else {
-  euler.set(fingerPitch,fingerYaw,0,'YXZ'); camera.quaternion.setFromEuler(euler);
+  egimStep(dt); euler.set(Math.max(-1.2,Math.min(1.3,fingerPitch+egimP)),fingerYaw,0,'YXZ'); camera.quaternion.setFromEuler(euler);
  }
 }
 function heading(){ const f=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion); return Math.atan2(-f.x,-f.z); }
 function recenter(){ H.cam0(); // şu an baktığın yön = arenanın önü
- if(useGyro()){ pitchOff=0; yawOff-=heading(); } else { fingerYaw=0; fingerPitch=0; }
+ if(useGyro()){ pitchOff=0; yawOff-=heading(); } else { fingerYaw=0; fingerPitch=0; egim0=null; }
 }
 // elle bakış: boş ekranı kaydır ya da sol yuvarlak kumanda (PUBG gibi sağa kaydır = sağa bak). Dron/zombide jiroskopla birlikte çalışır.
 const XAX=new THREE.Vector3(1,0,0);
@@ -624,7 +634,7 @@ function newGame(){
  In&&In.clearP(); for(const d of drones){ scene.remove(d.g); d.hu&&In.gone(d); } drones.length=0; clearCorpses(); $('zdark').style.display=G.mode==='zombi'?'block':'none'; $('zdark').style.opacity=mapOn?.4:1; G.botN=0;
  CO.sifirla&&CO.sifirla(); wpn=null; Object.assign(G,{gren:1,am:{},on:true,paused:false,hp:100,wave:0,score:0,hs:0,coinsRun:0,kills:0,shots:0,hits:0,toSpawn:0,spawnT:0,waveT:0,state:'pre',canT:10,bossAlive:false,time:0,down:false}); CO.on&&CO.begin();
  if(!CO.on) warm(); setWeapon(S.weapon); window.__gunOn=true; stickOff(); $('hud').classList.toggle('stk',manualLook()&&S.stick!==false); recenter(); pkStart(()=>{ G.am[wpn].mags++; updAmmo(); }); nextWave(); hud(); show(null); $('hud').classList.add('on');
- if(PC) hint('Ekrana tıkla · Fare: bak ve ateş · Sağ tık: nişan · R: şarjör · G: bomba · Q: silah · P: dur',8000); else hint(useGyro()?'Telefonu çevir, ya da ekranı kaydır / sol yuvarlağı kullan':'Ekranı kaydır ya da sol yuvarlağı kullan',3500);
+ if(PC) hint('Ekrana tıkla · Fare: bak ve ateş · Sağ tık: nişan · R: şarjör · G: bomba · Q: silah · P: dur',8000); else hint(egimle()?'Tableti direksiyon gibi eğ: döner · Öne arkaya eğ: yukarı aşağı · Ortala: ◎':useGyro()?'Telefonu çevir, ya da ekranı kaydır / sol yuvarlağı kullan':'Ekranı kaydır ya da sol yuvarlağı kullan',3500);
 }
 let WS=null;
 function setWeapon(k){ if(wpn&&G.am&&G.am[wpn]) G.am[wpn].ammo=ammo; wpn=k; WS=Ex.stats(k); if(!G.am[k]) G.am[k]={ammo:WS.mag,mags:START_MAGS[k]}; ammo=G.am[k].ammo; reloadT=0; cool=0; bloom=0; setZoom(false); drawGun(); Gun3D.setMod(Math.sqrt(WS.rec/W[k].rec)); Gun3D.setLoaded(ammo>0); updAmmo();
