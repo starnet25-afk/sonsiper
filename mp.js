@@ -178,7 +178,7 @@ const mPaused = scr('mpPause', `<h2>Menü</h2><button class="btn red" id="mpRes"
 
 // menüye düğme
 const mb = document.createElement('button'); mb.className = 'btn gold'; mb.id = 'bMP'; mb.textContent = '👥 ARKADAŞLARLA OYNA';
-$('play').after(mb);
+$('bSolo').after(mb);
 
 // ---------- Yardımcılar ----------
 const now = () => performance.now();

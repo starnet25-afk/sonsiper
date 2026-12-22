@@ -149,10 +149,16 @@ h2{margin:0 0 4px;font-size:30px}
 @keyframes scd{0%{opacity:1;transform:scale(1.5)}20%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0;transform:translateY(-24px)}}
 #scZ{display:none;width:58px;height:58px;font-size:15px}
 #scope.on #scZ{display:block}
-@media (orientation:landscape){#menu{gap:8px}#menu .btn{padding-top:9px;padding-bottom:9px}#menu .mrow{gap:9px}#menu #bQ,#menu #bD{min-width:210px}}
-@media (orientation:landscape) and (max-height:430px){#menu h1{font-size:34px;margin:0}#menu p{display:none}
- #menu .mrow{max-width:600px}#menu .mrow .btn{flex:1 1 46%;min-width:0;padding:8px 10px;font-size:19px;white-space:nowrap}
- #menu .mrow~.mrow{max-width:96vw}#menu .mrow~.mrow .btn,#menu #bQ,#menu #bD{flex:0 1 auto;min-width:0;padding:8px 14px;font-size:16px}#menu .muted{font-size:13px;max-width:92vw}}
+#menu{gap:10px}
+#kimlik{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.09);border-radius:14px;padding:5px 14px;max-width:94vw}
+#kimlik b{font-size:17px;white-space:nowrap}#kimlik small{font-size:12px;color:#c9d6e0;white-space:nowrap}.rbar2{width:120px;height:9px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.rbar2 i{display:block;height:100%;background:#ffd54a}
+#menu .ana{width:min(640px,94vw);flex-wrap:wrap}#menu .ana .btn{flex:1 1 250px;font-size:23px;padding:20px 10px;min-width:0}
+#menu .alt{gap:9px;max-width:96vw}#menu .alt .btn{min-width:0;font-size:15px;padding:8px 13px}
+.kartlar{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.kart{pointer-events:auto;cursor:pointer;width:min(230px,29vw);min-width:180px;border:3px solid var(--k);border-radius:16px;padding:0 0 8px;overflow:hidden;background:var(--k);color:#fff;font-family:'Baloo 2',sans-serif;display:flex;flex-direction:column;align-items:center}
+.kart img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;pointer-events:none}.kart b{font-size:18px;margin-top:4px;line-height:1.2}.kart small{font-size:13px;color:#ffe9a8}.kart:active{transform:scale(.97)}
+@media (orientation:landscape) and (max-height:430px){#menu{gap:7px}#menu h1{font-size:30px;margin:0}#menu h1 small{font-size:11px;margin-top:2px}#menu .ana .btn{padding:15px 10px;font-size:21px}#solo{gap:7px;padding:8px}#solo h2{font-size:22px}}
+@media (orientation:portrait){#solo{overflow-y:auto;justify-content:safe center}.kart{width:min(300px,80vw)}.kart img{aspect-ratio:16/8}}
 
 /* ---- Silah marketi ---- */
 #weapons{padding:0;gap:0;display:none;overflow:hidden;background:none}#weapons.on{display:grid;grid-template:46px minmax(0,1fr)/clamp(150px,23vw,230px) minmax(0,1fr) clamp(250px,34vw,350px);align-items:stretch;justify-content:stretch;grid-template-areas:'t t t' 'l m s';padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -215,16 +221,21 @@ h2{margin:0 0 4px;font-size:30px}
 <!-- MENÜ -->
 <div id="menu" class="scr dim on">
   <h1>SON <br>SİPER<small>KAMERALI AR SAVAŞ OYUNU</small></h1>
-  <div class="coins">🪙 <span class="tc">0</span> &nbsp; 🏆 <span id="best">0</span></div>
-  <div class="mrow"><button class="btn red" id="play">🛸 DRON AVI</button>
-  <button class="btn" id="playZ" style="background:#3f7a2a;box-shadow:0 5px 0 #214414">🧟 ZOMBİ MODU</button>
-  <button class="btn" id="playH" style="background:#1f5f8a;box-shadow:0 5px 0 #123a56">⚓ LİMAN SAVUNMASI</button></div>
-  <div class="mrow"><button class="btn" id="bW">🔫 SİLAHLAR</button>
-  <button class="btn" id="bH">❓ NASIL OYNANIR</button>
-  <button class="btn" id="bS">⚙️ AYARLAR</button></div>
-  <div class="mrow"><button class="btn" id="bQ">🎯 GÖREVLER <span id="qdot">●</span></button><button class="btn" id="bD">Zorluk: Normal</button></div>
-  <div class="muted">Telefonu kaldır, etrafına bak: dronlar çatılardan gelir, zombiler ara sokaklardan çıkar, çeteler karşıdan saldırır!</div>
+  <div id="kimlik"><b id="rAd"></b><div class="rbar2"><i id="rDol"></i></div><small id="rSon"></small></div>
+  <div class="coins">🪙 <span class="tc">0</span></div>
+  <div class="mrow ana"><button class="btn red" id="bSolo">🎯 TEK OYNA</button></div>
+  <div class="mrow alt"><button class="btn" id="bW">🔫 SİLAHLAR</button><button class="btn" id="bQ">🎯 GÖREVLER <span id="qdot">●</span></button><button class="btn" id="bS">⚙️ AYARLAR</button><button class="btn" id="bH">❓ NASIL OYNANIR</button></div>
   <div class="imzaKutu"><div class="imza">Designed ByNoKTa</div><div id="surum"></div><button id="gunc">🔄 Güncellemeyi denetle</button><div id="ver"></div></div>
+</div>
+
+<div id="solo" class="scr dim">
+  <h2>Kime karşı savaşacaksın?</h2>
+  <div class="kartlar">
+    <button class="kart" id="play" style="--k:#e53935"><img src="map/k_dron.jpg" alt=""><b>🛸 Dron avı</b><small id="bsD"></small></button>
+    <button class="kart" id="playZ" style="--k:#3f7a2a"><img src="map/k_zombi.jpg" alt=""><b>🧟 Zombiler</b><small id="bsZ"></small></button>
+    <button class="kart" id="playH" style="--k:#1f5f8a"><img src="map/k_liman.jpg" alt=""><b>⚓ Liman Savunması</b><small id="bsI"></small></button>
+  </div>
+  <div class="mrow"><button class="btn sm" id="bD">Zorluk: Normal</button><button class="btn sm" data-back>← Geri</button></div>
 </div>
 
 <div id="quests" class="scr dim">
@@ -837,7 +848,7 @@ function explodeAt(d,big){
 }
 function kill(d,rm,head){ // rm: arkadaş vurdu
  if(CO.on){ CO.yaz(d,head); CO.killed(d); }
- if(!rm&&d.type!=='can'&&d.type!=='altin'){ Ex.ev(d.bot?'bot':d.z?'zombi':'dron'); Ex.ev('oldur'); if(wpn) Ex.ev('w_'+wpn); if(d.type==='boss'||d.type==='zdev'||d.type==='ipatron') Ex.ev('boss'); killFx(); if(!CO.on&&(d.type==='boss'||d.type==='zdev'||d.type==='ipatron')) H.yavas(1.1,.28); else if(!CO.on&&G.state==='fight'&&!G.queue.length&&!drones.some(o=>o!==d&&!o.dead&&o.type!=='can'&&o.type!=='altin')) H.yavas(.55,.35); }
+ if(!rm&&d.type!=='can'&&d.type!=='altin'){ S.kariyer=(S.kariyer||0)+1; Ex.ev(d.bot?'bot':d.z?'zombi':'dron'); Ex.ev('oldur'); if(wpn) Ex.ev('w_'+wpn); if(d.type==='boss'||d.type==='zdev'||d.type==='ipatron') Ex.ev('boss'); killFx(); if(!CO.on&&(d.type==='boss'||d.type==='zdev'||d.type==='ipatron')) H.yavas(1.1,.28); else if(!CO.on&&G.state==='fight'&&!G.queue.length&&!drones.some(o=>o!==d&&!o.dead&&o.type!=='can'&&o.type!=='altin')) H.yavas(.55,.35); }
  if(!rm) G.kills++; G.score+=d.T.score*(1+Math.floor(G.wave/5)); G.coinsRun+=d.T.coin;
  if(d.type==='can'){ if(!rm) Ex.ev('can'); if(!G.down) G.hp=Math.min(100,G.hp+30); SFX.pick(); popText(d.g.position,'+30 ❤️','#6dff8e'); }
  else if(d.type==='altin'){ if(!rm) Ex.ev('altin'); SFX.pick(); popText(d.g.position,'+'+d.T.coin+' 🪙','#ffd54a'); }
@@ -1099,11 +1110,16 @@ window.__cam=()=>camera; window.__kafa=(kafa=true)=>{ const d=drones.find(x=>!x.
 window.__aimAt=(i)=>{ const d=drones.filter(x=>!x.dead)[i||0]; if(!d) return; const p=d.g.position; fingerYaw=Math.atan2(-p.x,-p.z); fingerPitch=Math.atan2(p.y,Math.hypot(p.x,p.z)); };
 
 // ---------- Ekranlar ----------
-const screens=['menu','quests','weapons','help','settings','paused','over','perm'];
-function show(id){ if(id==='menu'&&CO.leave) CO.leave(); if(id!=='weapons') Mk.close(); $('cam').style.visibility=id==='weapons'?'hidden':''; ov.style.visibility=id==='weapons'?'hidden':''; for(const s of screens) $(s).classList.toggle('on',s===id); if(id==='menu'){ refreshMenu(); if(MAP&&!mapOn&&!stream) showArena(true); } }
-function refreshMenu(){ document.querySelectorAll('.tc').forEach(e=>e.textContent=S.coins); $('qdot').style.display=Ex.pending()?'inline':'none'; $('bD').textContent='Zorluk: '+Ex.diff().ad; $('best').textContent=S.best+(S.bestZ?' · 🧟 '+S.bestZ:'')+(S.bestI?' · ⚓ '+S.bestI:''); }
+const screens=['menu','solo','quests','weapons','help','settings','paused','over','perm'];
+function show(id){ if(id==='menu'&&CO.leave) CO.leave(); if(id==='menu'){ rutbeYaz(); save(); } if(id!=='weapons') Mk.close(); $('cam').style.visibility=id==='weapons'?'hidden':''; ov.style.visibility=id==='weapons'?'hidden':''; for(const s of screens) $(s).classList.toggle('on',s===id); if(id==='menu'){ refreshMenu(); if(MAP&&!mapOn&&!stream) showArena(true); } }
+function refreshMenu(){ document.querySelectorAll('.tc').forEach(e=>e.textContent=S.coins); $('qdot').style.display=Ex.pending()?'inline':'none'; $('bD').textContent='Zorluk: '+Ex.diff().ad; for(const [id,v] of [['bsD',S.best],['bsZ',S.bestZ],['bsI',S.bestI]]) $(id).textContent=v?'En iyi skorun: '+v:'Henüz oynamadın'; rutbeYaz(); }
+// kariyer rütbesi: tüm oyunlarda indirdiğin düşman sayısıyla yükselir
+const KR=['Er','Onbaşı','Çavuş','Teğmen','Üsteğmen','Yüzbaşı','Binbaşı','Yarbay','Albay','General'], KE=[0,25,75,150,300,500,800,1200,1800,2500];
+function rutbeYaz(){ const k=S.kariyer||0; let i=KE.length-1; while(i&&k<KE[i]) i--; const son=i===KE.length-1;
+ $('rAd').textContent='🎖️ '+KR[i]+((S.mpName||'').trim()?' '+S.mpName.trim():''); $('rDol').style.width=(son?100:Math.round(100*(k-KE[i])/(KE[i+1]-KE[i])))+'%'; $('rSon').textContent=son?'En yüksek rütbe':KR[i+1]+' için '+(KE[i+1]-k)+' düşman'; }
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ SFX.empty(); show('menu'); });
 $('bH').onclick=()=>show('help');
+$('bSolo').onclick=()=>{ SFX.empty(); refreshMenu(); show('solo'); };
 $('bQ').onclick=()=>{ Ex.render(); show('quests'); };
 $('bD').onclick=()=>{ S.diff=((S.diff==null?1:S.diff)+1)%3; save(); SFX.reload(); refreshMenu(); };
 $('bS').onclick=()=>{ renderSet(); show('settings'); };
@@ -1116,9 +1132,9 @@ function renderSet(){ const bs=$('bSens'); bs.textContent=SENSN[S.sens??1]; bs.c
 
 let wantMode='dron'; const BTN={bot:'mpBot',zombi:'playZ',insan:'playH',dron:'play'};
 async function play(){
- ac(); if(!Zm&&wantMode!=='dron'){ const b=$(BTN[wantMode]), t=b.textContent; b.textContent='Yükleniyor…'; await loadZ(); b.textContent=t; if(!Zm){ b.textContent='Yüklenemedi, tekrar dene'; setTimeout(()=>b.textContent=t,1800); return; } }
+ ac(); if(!Zm&&wantMode!=='dron'){ const b=$(BTN[wantMode]).querySelector('b')||$(BTN[wantMode]), t=b.textContent; b.textContent='Yükleniyor…'; await loadZ(); b.textContent=t; if(!Zm){ b.textContent='Yüklenemedi, tekrar dene'; setTimeout(()=>b.textContent=t,1800); return; } }
  const onMap=wantMode==='insan'||(wantMode!=='bot'&&S.map!==false);
- if(onMap||!S.cam){ if(!MAP||(onMap&&!MAPS[regionOf(1,wantMode)])){ hint('Harita yükleniyor…',4000); const b=$(BTN[wantMode]), t=b.textContent; b.textContent='Yükleniyor…'; await loadMap(); if(onMap) await firstMap(wantMode); b.textContent=t; } }
+ if(onMap||!S.cam){ if(!MAP||(onMap&&!MAPS[regionOf(1,wantMode)])){ hint('Harita yükleniyor…',4000); const b=$(BTN[wantMode]).querySelector('b')||$(BTN[wantMode]), t=b.textContent; b.textContent='Yükleniyor…'; await loadMap(); if(onMap) await firstMap(wantMode); b.textContent=t; } }
  if(onMap){ stopCam(); showArena(true,wantMode==='zombi'); G.mode=wantMode; newGame(); return; }
  if(S.cam && !S.asked){ show('perm'); return; }
  if(S.cam) { const ok=await startCam(); if(!ok) hint('Kamera açılamadı, sanal arenada oynuyorsun',3000); } else { stopCam(); showArena(true); }
