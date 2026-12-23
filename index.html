@@ -259,7 +259,7 @@ h2{margin:0 0 4px;font-size:30px}
     <button class="kart" id="playZ" style="--k:#3f7a2a"><img src="map/k_zombi.jpg" alt=""><b>🧟 Zombiler</b><small id="bsZ"></small></button>
     <button class="kart" id="playH" style="--k:#1f5f8a"><img src="map/k_liman.jpg" alt=""><b>⚓ Liman Savunması</b><small id="bsI"></small></button>
   </div>
-  <div class="mrow"><button class="btn sm" id="bD">Zorluk: Normal</button><button class="btn sm" data-back>← Geri</button></div>
+  <div class="mrow"><button class="btn sm" id="bHr" style="background:#8a6500">🗺️ Harita</button><button class="btn sm" id="bD">Zorluk: Normal</button><button class="btn sm" data-back>← Geri</button></div>
 </div>
 
 <div id="hsc" class="scr dim">
@@ -1201,7 +1201,9 @@ function rutbeYaz(){ const k=S.kariyer||0; let i=KE.length-1; while(i&&k<KE[i]) 
  $('rAd').textContent='🎖️ '+KR[i]+((S.mpName||'').trim()?' '+S.mpName.trim():''); $('rDol').style.width=(son?100:Math.round(100*(k-KE[i])/(KE[i+1]-KE[i])))+'%'; $('rSon').textContent=son?'En yüksek rütbe':KR[i+1]+' için '+(KE[i+1]-k)+' düşman'; }
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ SFX.empty(); show('menu'); });
 $('bH').onclick=()=>show('help');
-$('bSolo').onclick=()=>{ SFX.empty(); refreshMenu(); show('solo'); };
+$('bSolo').onclick=()=>{ SFX.empty(); refreshMenu(); haritaAdimi(); };
+function haritaAdimi(){ if(S.map===false) return soloAc(); haritaAc(soloAc,()=>show('menu'),'✓ SEÇ','· sonra düşmanı seç'); }
+function soloAc(){ $('bHr').textContent='🗺️ '+haritaAd(); $('bHr').style.display=S.map===false?'none':''; show('solo'); }
 $('bQ').onclick=()=>{ Ex.render(); show('quests'); };
 $('bD').onclick=()=>{ S.diff=((S.diff==null?1:S.diff)+1)%3; save(); SFX.reload(); refreshMenu(); };
 $('bS').onclick=()=>{ renderSet(); show('settings'); };
@@ -1260,9 +1262,8 @@ async function play(){
 }
 let _zl=null; function loadZ(){ return _zl||(_zl=Promise.all([import('./zombi.js'),import('./bot.js'),import('./insan.js')]).then(async ([m,b,h])=>{ await m.ready; await b.ready; h.init(inX); Va.init(inX); Zm=m; Bm=b; In=h; }).catch(e=>{ console.warn('zombi',e); _zl=null; })); }
 setTimeout(loadZ,1500); setTimeout(loadMap,300);
-// mod seçilince harita kartları açılır (kameralı modda harita yok)
-function modSec(m){ wantMode=m; ac(); if(m!=='insan'&&S.map===false) return play(); haritaAc(()=>{ show('solo'); play(); },()=>show('solo'),'▶ BAŞLA',MODAD[m]); }
-const MODAD={dron:'· Dron avı',zombi:'· Zombiler',insan:'· Liman Savunması'};
+$('bHr').onclick=()=>{ SFX.empty(); haritaAdimi(); };
+function modSec(m){ wantMode=m; ac(); play(); }
 $('play').onclick=()=>modSec('dron');
 $('playZ').onclick=()=>modSec('zombi');
 $('playH').onclick=()=>modSec('insan');
