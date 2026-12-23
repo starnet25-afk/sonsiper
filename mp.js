@@ -573,7 +573,7 @@ function renderLobby(r) {
   const can = ps.length >= 2 && !miss.length; $('lbStart').disabled = !can; $('lbStart').style.opacity = can ? 1 : .5;
 }
 $('lbShare').onclick = () => {
-  const t = `🎮 Son Siper'de kamerayla karşı karşıya gel! ${room && room.hit === 'xr' ? `Linke dokun, odaya gir:\nhttps://starnet25-afk.github.io/sonsiper/ar?k=${net.code}` : `Uygulaman varsa bu linke dokun:\nhttps://sonsiper.51bolge.workers.dev/?k=${net.code}\n\nUygulaman yoksa ya da açılmazsa bunu:\nhttps://starnet25-afk.github.io/sonsiper/?k=${net.code}`}\n(Kod: ${net.code})`;
+  const t = `🎮 Son Siper'de kamerayla karşı karşıya gel! Linke dokun, odaya gir:\nhttps://starnet25-afk.github.io/sonsiper/${room && room.hit === 'xr' ? 'ar' : ''}?k=${net.code}\n(Kod: ${net.code})`;
   if (window.Android && Android.share) { Android.share(t); return; }
   const copy = () => { try { navigator.clipboard.writeText(t); $('lbShare').textContent = 'Kopyalandı ✓'; } catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); } };
   if (navigator.share) navigator.share({ text: t }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();
