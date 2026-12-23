@@ -1200,8 +1200,9 @@ window.__cam=()=>camera; window.__kafa=(kafa=true)=>{ const d=drones.find(x=>!x.
 window.__aimAt=(i)=>{ const d=drones.filter(x=>!x.dead)[i||0]; if(!d) return; const p=d.g.position; fingerYaw=Math.atan2(-p.x,-p.z); fingerPitch=Math.atan2(p.y,Math.hypot(p.x,p.z)); };
 
 // ---------- Ekranlar ----------
+var playNo=0;
 const screens=['menu','solo','hsc','quests','weapons','help','settings','paused','over','perm'];
-function show(id){ if(id==='menu'&&CO.leave) CO.leave(); if(id==='menu'){ rutbeYaz(); save(); } if(id!=='weapons') Mk.close(); $('cam').style.visibility=id==='weapons'?'hidden':''; ov.style.visibility=id==='weapons'?'hidden':''; for(const s of screens) $(s).classList.toggle('on',s===id); if(id==='menu'){ refreshMenu(); if(MAP&&!mapOn&&!stream) showArena(true); } }
+function show(id){ if(id==='menu') playNo++; if(id==='menu'&&CO.leave) CO.leave(); if(id==='menu'){ rutbeYaz(); save(); } if(id!=='weapons') Mk.close(); $('cam').style.visibility=id==='weapons'?'hidden':''; ov.style.visibility=id==='weapons'?'hidden':''; for(const s of screens) $(s).classList.toggle('on',s===id); if(id==='menu'){ refreshMenu(); if(MAP&&!mapOn&&!stream) showArena(true); } }
 function refreshMenu(){ document.querySelectorAll('.tc').forEach(e=>e.textContent=S.coins); $('qdot').style.display=Ex.pending()?'inline':'none'; $('bD').textContent='Zorluk: '+Ex.diff().ad; for(const [id,v] of [['bsD',S.best],['bsZ',S.bestZ],['bsI',S.bestI]]) $(id).textContent=v?'En iyi skorun: '+v:'Henüz oynamadın'; rutbeYaz(); }
 // kariyer rütbesi: tüm oyunlarda indirdiğin düşman sayısıyla yükselir
 const KR=['Er','Onbaşı','Çavuş','Teğmen','Üsteğmen','Yüzbaşı','Binbaşı','Yarbay','Albay','General'], KE=[0,25,75,150,300,500,800,1200,1800,2500];
@@ -1233,7 +1234,7 @@ function kartAkis(t){ kraf=0; if(!$('hsc').classList.contains('on')) return; let
  kartCiz(); kraf=requestAnimationFrame(kartAkis); }
 const kartOynat=()=>{ if(!kraf){ kson=performance.now(); kraf=requestAnimationFrame(kartAkis); } };
 const kartGit=d=>{ kh=Math.round(kh)+d; kartOynat(); };
-function haritaAc(sonra,geri,yazi,alt){ ksonra=sonra; kgeri=geri; $('hgo').textContent=yazi; $('hsm').textContent=alt;
+function haritaAc(sonra,geri,yazi,alt){ playNo++; ksonra=sonra; kgeri=geri; $('hgo').textContent=yazi; $('hsm').textContent=alt;
  if(!$('hry').children.length) $('hry').innerHTML=HSIRA.map(i=>`<div class="hc">${i<0?`<div class="p k4">${[6,5,7,1].map(j=>`<img src="map/h${j}.jpg" alt="">`).join('')}</div><i>🔀</i>Sırayla hepsi`:`<div class="p"><img src="map/h${i}.jpg" alt=""></div>${RN[i]}`}${i>4?'<em>YENİ</em>':''}<s></s></div>`).join('');
  kp=kh=ksec=Math.max(0,HSIRA.indexOf(S.harita??-1)); kv=0; kdr=null; show('hsc'); kartCiz(); }
 function kartSec(){ haritaSec(HSIRA[mod(Math.round(kh),KN)]); SFX.reload(); ksonra(); }
@@ -1256,15 +1257,19 @@ function renderSet(){ const bs=$('bSens'); bs.textContent=SENSN[S.sens??1]; bs.c
  document.querySelectorAll('.tg[data-k]').forEach(b=>{ const k=b.dataset.k; b.textContent=SETL[k][S[k]?0:1]; b.classList.toggle('on',!!S[k]); b.onclick=()=>{ S[k]=!S[k]; save(); renderSet(); if(k==='cam') S.cam?null:stopCam(); }; }); }
 
 let wantMode='dron'; const BTN={bot:'mpBot',zombi:'playZ',insan:'playH',dron:'play'};
+// yükleme sürerken başka bir mod/harita seçilirse ya da menüye dönülürse eski istek iptal olur
 async function play(){
- ac(); if(!Zm&&wantMode!=='dron'){ const b=$(BTN[wantMode]).querySelector('b')||$(BTN[wantMode]), t=b.textContent; b.textContent='Yükleniyor…'; await loadZ(); b.textContent=t; if(!Zm){ b.textContent='Yüklenemedi, tekrar dene'; setTimeout(()=>b.textContent=t,1800); return; } }
- const onMap=wantMode==='insan'||(wantMode!=='bot'&&S.map!==false);
- if(!onMap&&!modelMi(wantMode)) await modeller(wantMode).catch(()=>0);
- if(onMap||!S.cam){ if(!MAP||(onMap&&!(MAPS[regionOf(1,wantMode)]&&modelMi(wantMode)))){ hint('Harita yükleniyor…',4000); const b=$(BTN[wantMode]).querySelector('b')||$(BTN[wantMode]), t=b.textContent; b.textContent='Yükleniyor…'; await loadMap(); if(onMap) await firstMap(wantMode); b.textContent=t; } }
- if(onMap){ stopCam(); showArena(true,wantMode==='zombi'); G.mode=wantMode; newGame(); return; }
+ const mod=wantMode, no=++playNo, iptal=()=>no!==playNo;
+ const kutu=()=>$(BTN[mod]).querySelector('b')||$(BTN[mod]), yaz=t=>{ const b=kutu(); if(!b.dataset.ad) b.dataset.ad=b.textContent; b.textContent=t; }, geri=()=>{ const b=kutu(); if(b.dataset.ad) b.textContent=b.dataset.ad; };
+ ac(); if(!Zm&&mod!=='dron'){ yaz('Yükleniyor…'); await loadZ(); geri(); if(iptal()) return; if(!Zm){ yaz('Yüklenemedi, tekrar dene'); setTimeout(geri,1800); return; } }
+ const onMap=mod==='insan'||(mod!=='bot'&&S.map!==false);
+ if(!onMap&&!modelMi(mod)) await modeller(mod).catch(()=>0);
+ if(!iptal()&&(onMap||!S.cam)){ if(!MAP||(onMap&&!(MAPS[regionOf(1,mod)]&&modelMi(mod)))){ hint('Harita yükleniyor…',4000); yaz('Yükleniyor…'); await loadMap(); if(onMap) await firstMap(mod); geri(); } }
+ if(iptal()) return;
+ if(onMap){ if(!modelMi(mod)){ yaz('Yüklenemedi, tekrar dene'); setTimeout(geri,1800); return; } stopCam(); showArena(true,mod==='zombi'); G.mode=mod; newGame(); return; }
  if(S.cam && !S.asked){ show('perm'); return; }
- if(S.cam) { const ok=await startCam(); if(!ok) hint('Kamera açılamadı, sanal arenada oynuyorsun',3000); } else { stopCam(); showArena(true); }
- G.mode=wantMode; newGame(); if(!S.cam) hint(useGyro()?'Telefonu kaldır ve etrafına bak':'Bakmak için ekranı kaydır',3500);
+ if(S.cam) { const ok=await startCam(); if(iptal()) return; if(!ok) hint('Kamera açılamadı, sanal arenada oynuyorsun',3000); } else { stopCam(); showArena(true); }
+ G.mode=mod; newGame(); if(!S.cam) hint(useGyro()?'Telefonu kaldır ve etrafına bak':'Bakmak için ekranı kaydır',3500);
 }
 let _zl=null; function loadZ(){ return _zl||(_zl=Promise.all([import('./zombi.js'),import('./bot.js'),import('./insan.js')]).then(async ([m,b,h])=>{ await m.ready; await b.ready; h.init(inX); Va.init(inX); Zm=m; Bm=b; In=h; }).catch(e=>{ console.warn('zombi',e); _zl=null; })); }
 setTimeout(loadZ,1500); setTimeout(loadMap,300);
@@ -1344,7 +1349,7 @@ refreshMenu();
 Ex.init({S,save,ac,SFX,W,WK,showScr:show,toast:t=>msgSmall(t)}); Mk.init({S,W,WK,SFX,save,vib}); refreshMenu();
 // ---------- Uygulama sürümü ve kendini güncelleme (yalnız APK) ----------
 { const v=$('ver'), show=t=>v.innerHTML=t; let cur=''; try{ cur=window.Android&&Android.version?Android.version():''; }catch(e){}
- fetch('version.json').then(r=>r.json()).then(j=>{ window.SONV=j.vn; cur=cur||j.vn; $('surum').textContent='Sürüm '+cur; }).catch(()=>{});
+ fetch('version.json').then(r=>r.json()).then(j=>{ cur=cur||j.vn; window.SONV=cur; $('surum').textContent='Sürüm '+cur; }).catch(()=>{});
  if(cur) $('surum').textContent='Sürüm '+cur;
  // elle denetim: sitedeki sürüm numarasına bakar
  $('gunc').onclick=async()=>{ const app=!!window.Android; show('Denetleniyor…');

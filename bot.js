@@ -17,6 +17,7 @@ export const klip = n => clips[n];
 const BOY = .95;
 // modelin kopyası: kendi boyası (vurulunca parlar), kemik adları sadeleşir
 export function govde(key) {
+  if (!SRC[key]) { yukle([key]).catch(() => { }); key = 'm2'; } // model henüz inmediyse oyun bozulmasın
   const m = skClone(SRC[key]), B = {}, mats = [], w = new THREE.Group(); w.add(m); w.scale.setScalar(BOY);
   m.traverse(o => { if (o.isBone) B[o.name.replace('mixamorig', '')] = o; if (o.isSkinnedMesh) { o.frustumCulled = false; const sac = o.material.name === 'sac', mt = o.material.clone(); if (!sac) { mt.emissiveMap = mt.map; mt.emissive.setHex(0x2a2a2a); mats.push(mt); } o.material = mt; o.userData.sac = sac; } if (o.morphTargetInfluences) (w.userData.yuz = w.userData.yuz || []).push(o); });
   const mat = { emissive: { setHex: h => mats.forEach(x => x.emissive.setHex(h || 0x2a2a2a)) }, color: { setHex: h => mats.forEach(x => x.color.setHex(h)) }, dispose: () => m.traverse(o => o.isSkinnedMesh && (o.material.dispose(), o.skeleton.dispose())) };
