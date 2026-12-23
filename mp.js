@@ -513,6 +513,7 @@ $('mpHost').onclick = () => { adVer(); errMsg(''); openMenu(); host(); };
 $('mpJoin').onclick = () => { auto = 0; adVer(); join(); };
 $('mpHelpB').onclick = () => DA.show('mpHelp');
 $('mpHelpX').onclick = openMenu;
+$('mpMenu').querySelector('[data-back]').onclick = () => { DA.show('menu'); }; // bu ekran sonradan oluştuğu için ana dosyadaki geri bağlantısı ona ulaşmıyor
 function openLobby() { DA.show('mpLobby'); if (room) renderLobby(room); }
 // ---------- konumla vuruş (AR) ----------
 const POS = {}; let arOk = null, lastPos = 0;
