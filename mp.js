@@ -109,7 +109,7 @@ scr('mpMenu', `<h2>👥 Arkadaşlarla Oyna</h2>
 scr('coMenu', `<h2>🏠 Ne oynayacaksınız?</h2>
  <div class="mpIki">
   <div class="card"><b>🤝 Birlikte botlara karşı<br><small>2-4 kişi, uzaktan da olur</small></b>
-   <button class="btn sm" id="coZ" style="background:#3f7a2a;width:100%">🧟 Zombiler</button><button class="btn sm" id="coL" style="background:#1f5f8a;width:100%">⚓ Askerler (Liman)</button><button class="btn sm red" id="coD" style="width:100%">🛸 Dronlar</button></div>
+   <button class="btn sm" id="coZ" style="background:#3f7a2a;width:100%">🧟 Zombi modu</button><button class="btn sm" id="coL" style="background:#1f5f8a;width:100%">🔫 Çete modu</button><button class="btn sm red" id="coD" style="width:100%">🛸 Dronlar</button></div>
   <div class="card"><b>📷 Birbirinizi kamerayla vurun<br><small>2-6 kişi, aynı yerde</small></b><button class="btn sm red" id="mpHost" style="width:100%">KAMERALI ODA KUR</button>
    <b style="margin-top:8px">🤖 Arkadaşın yoksa</b><button class="btn sm" id="mpBot" style="width:100%">TEK BAŞINA OYNA</button></div>
  </div>

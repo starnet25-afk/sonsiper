@@ -53,7 +53,7 @@ function ui() {
   const rv = $('coRv'); rv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); rvOn = true; try { rv.setPointerCapture(e.pointerId); } catch (_) { } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) rv.addEventListener(n, () => rvOn = false);
 }
 const err = t => { $('coErr').textContent = t; $('mpErr').textContent = t; };
-const MN = { zombi: '🧟 Zombi modu', insan: '⚓ Liman Savunması', dron: '🛸 Dron avı' };
+const MN = { zombi: '🧟 Zombi modu', insan: '🔫 Çete modu', dron: '🛸 Dron modu' };
 const PC = WEB && matchMedia('(hover:hover) and (pointer:fine)').matches;
 function lobby() {
   const l = [...M.entries()].sort((a, b) => loc(a[0]) - loc(b[0])).map(e => e[1]), n = l.length, busy = N.st === 'busy'; if (!(N.host && N.st !== 'load' && $('hsc').classList.contains('on'))) DA.show('coLobby'); $('coT').textContent = '🤝 ' + MN[N.mode] + ' · ' + (n + 1) + '/' + MAX; $('coC').textContent = N.code; $('coC').style.display = $('coCT').style.display = N.host ? '' : 'none';

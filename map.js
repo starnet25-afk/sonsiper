@@ -445,12 +445,28 @@ async function make({ smokeTex, glowTex }, region) {
   const floorY = D.floorY;
   // ---------- Çıkış noktaları ----------
   const ZP = D.ZP; let lastZ = -1;
-  function spawnZ(type) { let c; do c = Math.random() * ZP.length | 0; while (c === lastZ || (ZP[c].far && type === 'zyavas') || (ZP[c].run && type !== 'zkosan') || (type === 'zdev' && ZP[c].k !== 'uzak')); lastZ = c; const j = () => (Math.random() - .5) * .5; const p = ZP[c].p.map(([x, z], i) => [x + (i ? j() : 0), z + (i ? j() * .6 : 0)]); if (type === 'zdev') return [[0, -20], [0, -16]]; return p; }
+  // zombiler yalnız karşıdan ve uzaktan doğar (sürekli sağa sola dönmek yormasın): uzun ön yollar
+  const onde = p => p.every(([x, z]) => z < 0 && Math.abs(x) <= -z * .75) && p[0][1] <= -28 && Math.abs(p[0][0]) <= -p[0][1] * .6;
+  // engelin içinden geçen yol elenir (yol sonu -> oyuncu dahil)
+  const acik = p => { const q = [...p, [0, -1.6]]; for (let i = 0; i < q.length - 1; i++) { const [ax, az] = q[i], [bx, bz] = q[i + 1], L = Math.hypot(bx - ax, bz - az); for (let t = 0; t <= L; t += .25) { const X = ax + (bx - ax) * t / (L || 1), Z = az + (bz - az) * t / (L || 1), y = D.floorY(X); if (Z < -7 && mine.some(o => X > o[0] - .25 && X < o[3] + .25 && Z > o[2] - .25 && Z < o[5] + .25 && o[4] > y - 1 && o[1] < y + .6)) return false; } } return true; };
+  // son nokta ortada değilse ortadaki koridora bağlanır
+  const orta = p => { const [x, z] = p[p.length - 1]; return Math.abs(x) <= 1.2 ? p : [...p, [Math.sign(x) * .5, Math.max(z + 6, -17)]]; };
+  const aday = [...ZP.map(z => z.p), ...D.IP].filter(onde).flatMap(p => [orta(p), p]);
+  let ON = [...new Set(aday.filter(acik))];
+  if (ON.length < 3) for (const x of [0, -.8, .8, -1.6, 1.6, -2.6, 2.6, -3.6, 3.6]) { const p = [[x, -44], [x * .3, -16]]; if (acik(p)) ON.push(p); if (ON.length >= 4) break; }
+  if (!ON.length) ON = [[[0, -44], [0, -18]]];
+  // yolu, başlangıç uzaklığı en çok "en" olacak biçimde baştan kırpar
+  function kirp(p, en) { let i = p.length - 1; while (i > 0 && Math.hypot(...p[i - 1]) <= en) i--; if (!i) return p.map(q => q.slice());
+    const [ax, az] = p[i - 1], [bx, bz] = p[i]; let lo = 0, hi = 1; for (let n = 0; n < 20; n++) { const m = (lo + hi) / 2; if (Math.hypot(ax + (bx - ax) * m, az + (bz - az) * m) > en) lo = m; else hi = m; }
+    return [[ax + (bx - ax) * hi, az + (bz - az) * hi], ...p.slice(i).map(q => q.slice())]; }
+  function spawnZ(type) { let c; do c = Math.random() * ON.length | 0; while (c === lastZ && ON.length > 1); lastZ = c;
+    const en = type === 'zkosan' || type === 'zkopek' ? 34 : type === 'zdev' ? 28 : 22 + Math.random() * 6, j = () => (Math.random() - .5) * .5;
+    return kirp(ON[c], en).map(([x, z], i, l) => i < l.length - 1 ? [x + j(), z + j()] : [x, z]); }
   function spawnD(type) {
     let x, y, z; const s = Math.random() < .5 ? -1 : 1;
     if (type === 'boss') { x = 0; y = 6; z = -24; }
     else if (Math.random() < .28) [x, y, z] = D.center.map(([a, b]) => rr2(a, b)); // karşıdan
-    else { const t = D.tops[s < 0 ? 0 : 1]; x = t[0]; y = t[1]; z = rr2(t[2], t[3]); } // yanlardaki engellerin üstünden
+    else { const t = D.tops[s < 0 ? 0 : 1]; x = t[0]; y = t[1]; const on = -Math.abs(x) * 1.45; z = rr2(on - 7, on); } // yanlardaki engellerin üstünden, önde
     const dist = Math.hypot(x, y, z); return { yaw: Math.atan2(-x, -z), elev: Math.asin(y / dist), dist };
   }
   const rr2 = (a, b) => a + Math.random() * (b - a);
@@ -473,5 +489,5 @@ async function make({ smokeTex, glowTex }, region) {
   // ekranda olmayan dilimleri gizler (dilimin ucu oyuncuda olduğu için küreyle elenemiyor); gölge haritası çizilirken hepsi açık kalır
   const gv = V(0, 0, 0); function ciz(cam) { if (hepsi > 0) { hepsi--; for (const m of dl) m.visible = true; return; } gv.set(0, 0, -1).applyQuaternion(cam.quaternion); const all = Math.abs(gv.y) > .5, y = Math.atan2(gv.x, -gv.z), h = Math.atan(Math.tan(cam.fov * .00873) * cam.aspect / cam.zoom) + .64 + Math.abs(gv.y) * .5; for (const m of dl) { let a = Math.abs(m.geometry.userData.yon - y); if (a > Math.PI) a = Math.abs(a - 6.2832); m.visible = all || a < h; } }
   const sil = () => { group.traverse(o => { if (o.isMesh || o.isPoints || o.isLineSegments) { if (o.name || !o.userData.ortak) o.geometry.dispose(); } if (o.isSprite) o.material.dispose(); }); if (sea) sea.dispose(); };
-  return { sil, ciz, IP: D.IP, SN: D.SN || [], spawnH, land, group, update: dt => { update(dt); if (boat && bt < 30) { bt += dt; const k = bt < 4 ? 1 - (1 - bt / 4) ** 2 : bt < 11 ? 1 : Math.max(0, 1 - ((bt - 11) / 7) ** 2); boat.position.set(1.2, FL - .95 + Math.sin(bt * 1.7) * .08, -86 + 34.2 * k); boat.rotation.z = Math.sin(bt * 1.3) * .015; boat.userData.ramp.rotation.x = -1.2 + Math.max(0, Math.min(1, (bt - 3.6) * 1.6, (12 - bt) * 1.5)) * 1.32; if (bt > 18) boat.visible = false; } }, hit, blocked, inside, floorY, spawnZ, spawnD, light, unlight, ZP, solids: mine, tris, region, ad: D.ad };
+  return { onYol: ON.length, sil, ciz, IP: D.IP, SN: D.SN || [], spawnH, land, group, update: dt => { update(dt); if (boat && bt < 30) { bt += dt; const k = bt < 4 ? 1 - (1 - bt / 4) ** 2 : bt < 11 ? 1 : Math.max(0, 1 - ((bt - 11) / 7) ** 2); boat.position.set(1.2, FL - .95 + Math.sin(bt * 1.7) * .08, -86 + 34.2 * k); boat.rotation.z = Math.sin(bt * 1.3) * .015; boat.userData.ramp.rotation.x = -1.2 + Math.max(0, Math.min(1, (bt - 3.6) * 1.6, (12 - bt) * 1.5)) * 1.32; if (bt > 18) boat.visible = false; } }, hit, blocked, inside, floorY, spawnZ, spawnD, light, unlight, ZP, solids: mine, tris, region, ad: D.ad };
 }
