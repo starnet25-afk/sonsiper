@@ -49,14 +49,14 @@ function ui() {
   const h = document.createElement('div'); h.id = 'coHud'; h.innerHTML = `<div id="coTags"></div><div id="coBoxes"></div><div id="coDown"><b>YERE DÜŞTÜN</b><span id="coDt"></span></div><div id="coRing">✚</div><button id="coRv"></button>`; document.body.appendChild(h);
   $('mpCo').onclick = () => { DA.ac(); err(''); DA.show('coMenu'); };
   $('coZ').onclick = () => host('zombi'); $('coD').onclick = () => host('dron'); $('coL').onclick = () => host('insan');
-  $('coBack').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coX').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coGo').onclick = go; $('coSh').onclick = share; $('coH').onclick = () => { DA.haritaSonraki(); lobby(); };
+  $('coBack').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coX').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coGo').onclick = go; $('coSh').onclick = share; $('coH').onclick = () => { const don = () => { DA.show('coLobby'); lobby(); }; DA.haritaAc(don, don, '✓ SEÇ', '· ortak savaş'); };
   const rv = $('coRv'); rv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); rvOn = true; try { rv.setPointerCapture(e.pointerId); } catch (_) { } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) rv.addEventListener(n, () => rvOn = false);
 }
 const err = t => { $('coErr').textContent = t; $('mpErr').textContent = t; };
 const MN = { zombi: '🧟 Zombi modu', insan: '⚓ Liman Savunması', dron: '🛸 Dron avı' };
 const PC = WEB && matchMedia('(hover:hover) and (pointer:fine)').matches;
 function lobby() {
-  const l = [...M.entries()].sort((a, b) => loc(a[0]) - loc(b[0])).map(e => e[1]), n = l.length, busy = N.st === 'busy'; DA.show('coLobby'); $('coT').textContent = '🤝 ' + MN[N.mode] + ' · ' + (n + 1) + '/' + MAX; $('coC').textContent = N.code; $('coC').style.display = $('coCT').style.display = N.host ? '' : 'none';
+  const l = [...M.entries()].sort((a, b) => loc(a[0]) - loc(b[0])).map(e => e[1]), n = l.length, busy = N.st === 'busy'; if (!(N.host && N.st !== 'load' && $('hsc').classList.contains('on'))) DA.show('coLobby'); $('coT').textContent = '🤝 ' + MN[N.mode] + ' · ' + (n + 1) + '/' + MAX; $('coC').textContent = N.code; $('coC').style.display = $('coCT').style.display = N.host ? '' : 'none';
   $('coP').innerHTML = `🪖 <b>${esc(name())}</b> (sen)` + l.map(p => `<br>🪖 <b>${esc(p.name)}</b> ${N.st === 'load' && N.host && !p.rd ? '<span style="color:#ffd54a">yükleniyor…</span>' : '✓'}`).join('') + (n < MAX - 1 ? `<br><span style="color:#9fb3c4">${n ? (MAX - 1 - n) + ' kişilik yer daha var' : 'Arkadaşların bekleniyor…'}</span>` : '');
   $('coI').textContent = N.st === 'load' ? 'Harita yükleniyor…' : N.host ? (n ? 'Hazırsınız, başlatabilir ya da başkasını bekleyebilirsin.' : 'Arkadaşların: Arkadaşlarla Oyna → kodu yazıp KATIL') : busy ? 'Oyun sürüyor. Bir sonraki oyunda sen de gireceksin.' : 'Oda sahibi başlatınca oyun açılır.';
   const o = window.SONV && N.st !== 'load' && l.find(p => p.v !== undefined && p.v !== window.SONV); if (o) $('coI').innerHTML = `<b style="color:#ffd54a">⚠ ${esc(o.name)} ile sürümleriniz farklı (${esc(String(window.SONV))} / ${esc(String(o.v || 'eski'))}).</b> Tarayıcıda sayfayı yenileyin, uygulamada kapatıp açın.`;
