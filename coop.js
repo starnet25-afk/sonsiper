@@ -3,7 +3,7 @@ import * as His from './his.js';
 import * as Ko from './konus.js';
 import { WSPeer, PJ, USE_WS, PREFIX, peerOpts, netErr, esc, rutbe } from './mp.js';
 let X, THREE, CO, G, DA, S, $;
-const SITE = 'https://starnet25-afk.github.io/sonsiper', WEB = !window.Android, MAX = 4, PROTO = 6;
+const SITE = 'https://starnet25-afk.github.io/sonsiper', WEB = !window.Android, MAX = 4, PROTO = 7;
 const N = { auto: 0, peers: [], conn: null, host: false, code: '', me: 0, mode: 'zombi', st: '', tok: 0, last: 0 };
 // M: öteki oyuncular. Anahtar yerel numara: 0 her zaman "ben"; misafirde oda sahibi benim ağ numaramı alır (loc iki yönde de aynı işlem)
 const M = new Map(), loc = i => i === N.me ? 0 : i === 0 ? N.me : i;
@@ -45,11 +45,11 @@ function ui() {
 #coRv{pointer-events:auto;touch-action:none;position:absolute;left:50%;bottom:20px;transform:translateX(-50%);border:2px solid #fff;border-radius:14px;padding:9px 20px;font:800 17px 'Baloo 2';color:#fff;background:linear-gradient(90deg,#2e9e5b var(--k,0%),rgba(20,60,38,.85) var(--k,0%));display:none}#coRv.on{display:block}
 #ores .sb.co{font-size:15px;margin-bottom:6px}#ores .sb.co td,#ores .sb.co th{padding:3px 5px;white-space:nowrap}#over .card.tab{width:min(640px,96vw);padding:8px 10px}#over.tab{flex-flow:row wrap;align-content:safe center;gap:8px 14px}#over.tab h2,#over.tab .card{flex:0 0 auto}#over.tab h2{width:100%;text-align:center;margin:0;font-size:26px}#over.tab .card{margin:0 8%}#over.tab .btn{width:auto;min-width:200px;margin:0}`; document.head.appendChild(st);
   const scr = (id, h) => { const d = document.createElement('div'); d.id = id; d.className = 'scr dim'; d.innerHTML = h; document.body.appendChild(d); DA.screens.push(id); };
-  scr('coLobby', `<h2 id="coT"></h2><div class="muted" id="coCT" style="max-width:none">Oda kodu</div><div class="code" id="coC"></div><div class="card" id="coP" style="font-size:18px;text-align:center"></div><div class="muted" id="coI" style="max-width:none"></div><div class="row" id="coRow"><button class="btn sm" id="coSh" style="background:#1f9d57">📤 ARKADAŞLARINI DAVET ET</button><button class="btn sm red" id="coGo">BAŞLAT ▶</button><button class="btn sm" id="coX">✕ Odadan çık</button></div><a id="coApp" class="muted" style="pointer-events:auto;color:#8fd6ff;display:none">📱 Uygulama yüklüyse orada aç</a>`);
+  scr('coLobby', `<h2 id="coT"></h2><div class="muted" id="coCT" style="max-width:none">Oda kodu</div><div class="code" id="coC"></div><div class="card" id="coP" style="font-size:18px;text-align:center"></div><div class="muted" id="coI" style="max-width:none"></div><button class="btn sm" id="coH" style="background:#2b3f52;min-width:0"></button><div class="row" id="coRow"><button class="btn sm" id="coSh" style="background:#1f9d57">📤 ARKADAŞLARINI DAVET ET</button><button class="btn sm red" id="coGo">BAŞLAT ▶</button><button class="btn sm" id="coX">✕ Odadan çık</button></div><a id="coApp" class="muted" style="pointer-events:auto;color:#8fd6ff;display:none">📱 Uygulama yüklüyse orada aç</a>`);
   const h = document.createElement('div'); h.id = 'coHud'; h.innerHTML = `<div id="coTags"></div><div id="coBoxes"></div><div id="coDown"><b>YERE DÜŞTÜN</b><span id="coDt"></span></div><div id="coRing">✚</div><button id="coRv"></button>`; document.body.appendChild(h);
   $('mpCo').onclick = () => { DA.ac(); err(''); DA.show('coMenu'); };
   $('coZ').onclick = () => host('zombi'); $('coD').onclick = () => host('dron'); $('coL').onclick = () => host('insan');
-  $('coBack').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coX').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coGo').onclick = go; $('coSh').onclick = share;
+  $('coBack').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coX').onclick = () => { leave(); err(''); DA.show('mpMenu'); }; $('coGo').onclick = go; $('coSh').onclick = share; $('coH').onclick = () => { DA.haritaSonraki(); lobby(); };
   const rv = $('coRv'); rv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); rvOn = true; try { rv.setPointerCapture(e.pointerId); } catch (_) { } }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) rv.addEventListener(n, () => rvOn = false);
 }
 const err = t => { $('coErr').textContent = t; $('mpErr').textContent = t; };
@@ -61,6 +61,7 @@ function lobby() {
   $('coI').textContent = N.st === 'load' ? 'Harita yükleniyor…' : N.host ? (n ? 'Hazırsınız, başlatabilir ya da başkasını bekleyebilirsin.' : 'Arkadaşların: Arkadaşlarla Oyna → kodu yazıp KATIL') : busy ? 'Oyun sürüyor. Bir sonraki oyunda sen de gireceksin.' : 'Oda sahibi başlatınca oyun açılır.';
   const o = window.SONV && N.st !== 'load' && l.find(p => p.v !== undefined && p.v !== window.SONV); if (o) $('coI').innerHTML = `<b style="color:#ffd54a">⚠ ${esc(o.name)} ile sürümleriniz farklı (${esc(String(window.SONV))} / ${esc(String(o.v || 'eski'))}).</b> Tarayıcıda sayfayı yenileyin, uygulamada kapatıp açın.`;
   $('coSh').style.display = N.host && n < MAX - 1 ? '' : 'none';
+  $('coH').style.display = N.host && N.st !== 'load' ? '' : 'none'; $('coH').textContent = '🗺️ ' + DA.haritaAd() + ' ▸';
   const app = WEB && !N.host && /Android/i.test(navigator.userAgent); $('coApp').style.display = app ? '' : 'none'; if (app) $('coApp').href = `intent://katil?k=${N.code}#Intent;scheme=sonsiper;package=com.dronavcisi.game;end`;
   $('coGo').style.display = N.host ? '' : 'none'; $('coGo').disabled = !n || N.st === 'load'; $('coGo').style.opacity = $('coGo').disabled ? .45 : 1;
 }
@@ -72,7 +73,7 @@ function leave() {
   const ps = N.peers; N.peers = []; setTimeout(() => ps.forEach(p => { try { p.destroy(); } catch (e) { } }), was ? 250 : 0);
   off(); M.clear(); N.conn = null; N.me = 0; N.st = '';
 }
-function off() { CO.on = CO.cl = false; rvOn = false; rvP = null; $('coHud').classList.remove('on'); for (const p of M.values()) unseat(p); G.down = false; }
+function off() { CO.on = CO.cl = false; delete CO.h; rvOn = false; rvP = null; $('coHud').classList.remove('on'); for (const p of M.values()) unseat(p); G.down = false; }
 function need() { if (!(S.mpName || '').trim()) { S.mpName = 'Oyuncu' + (10 + Math.floor(Math.random() * 90)); DA.save(); $('mpName').value = S.mpName; } }
 function host(mode) {
   if (need()) return; leave(); const tok = N.tok; N.mode = mode; N.host = true; N.code = String(10000 + Math.floor(Math.random() * 70000)); err('Oda kuruluyor…');
@@ -86,7 +87,7 @@ function host(mode) {
         if (p) return; if (m.p !== PROTO) { c.send({ t: 'no', why: 'Sürümün eski. Tarayıcıda sayfayı yenile, uygulamada kapatıp aç.' }); return; }
         const nm = String(m.name || 'Oyuncu').slice(0, 12); for (const [i, q] of [...M]) if (q.name === nm && Date.now() - q.last > 5000) { const oc = q.conn; gone(q); try { oc.close(); } catch (e) { } } // kopup yeniden giren
         let id = 1; while (M.has(id)) id++; if (id >= MAX) { c.send({ t: 'no', why: 'Oda dolu (4 kişi).' }); return; }
-        p = mate(nm, m.v, c); M.set(id, p); c.send({ t: 'ok', you: id, mode: N.mode, busy: CO.on ? 1 : 0 }); roster(); c.send({ t: 'go', mode: N.mode, pre: 1 }); DA.SFX.pick(); if (!CO.on && !G.on) lobby(); else if (CO.on) DA.msgSmall(p.name + ' odaya geldi, sonraki oyunda girecek'); return;
+        p = mate(nm, m.v, c); M.set(id, p); c.send({ t: 'ok', you: id, mode: N.mode, busy: CO.on ? 1 : 0 }); roster(); c.send({ t: 'go', mode: N.mode, pre: 1, h: DA.S.harita ?? -1 }); DA.SFX.pick(); if (!CO.on && !G.on) lobby(); else if (CO.on) DA.msgSmall(p.name + ' odaya geldi, sonraki oyunda girecek'); return;
       }
       if (p) got(m, p); });
     c.on('close', () => { if (tok !== N.tok) return; const p = [...M.values()].find(q => q.conn === c); if (p) gone(p); });
@@ -142,12 +143,12 @@ function gone(p, bye) { // misafirde p yok: oda sahibi gitti
 
 // ---------- Başlatma ----------
 async function go() {
-  if (!M.size || N.st === 'load') return; const tok = N.tok; N.st = 'load'; lobby(); for (const p of M.values()) { p.rd = false; put(p.conn, { t: 'go', mode: N.mode }); }
+  if (!M.size || N.st === 'load') return; const tok = N.tok; N.st = 'load'; lobby(); for (const p of M.values()) { p.rd = false; put(p.conn, { t: 'go', mode: N.mode, h: CO.h = DA.S.harita ?? -1 }); }
   const ok = await X.load(N.mode), t0 = Date.now(), n = () => [...M.values()].filter(p => p.rd).length; while (tok === N.tok && M.size && n() < M.size && Date.now() - t0 < (n() ? 20000 : 45000)) await new Promise(r => setTimeout(r, 100)); // biri çok yavaşsa ötekiler beklemesin
   if (tok !== N.tok) return; if (!ok || !n()) { N.st = ''; lobby(); if (M.size) $('coI').textContent = ok ? 'Arkadaşların yükleyemedi, tekrar dene.' : 'Harita yüklenemedi.'; return; }
   start();
 }
-function start() { N.st = 'play'; for (const p of M.values()) p.pl = p.rd; CO.on = true; CO.cl = false; roster(); send({ t: 'st', mode: N.mode }); X.begin(N.mode); }
+function start() { N.st = 'play'; for (const p of M.values()) p.pl = p.rd; CO.on = true; CO.cl = false; roster(); send({ t: 'st', mode: N.mode, h: CO.h = DA.S.harita ?? -1 }); X.begin(N.mode); }
 function begin() { // newGame içinden
   TB = {}; killer = 0; for (const p of M.values()) p.ac = null;
   dead.clear(); hits = []; CK.base = null; warm(); N.last = Date.now(); rvT = 0; rvOn = false; rvP = null; pend = 0; here = true;
@@ -204,10 +205,10 @@ const H = {
     for (const [k, p] of [...M]) if (!keep.has(k)) { const was = p.pl; unseat(p); M.delete(k); if (CO.on && was && G.on) DA.msgSmall(p.name + ' ayrıldı'); } if (!CO.on) lobby(); },
   no(m) { const w = m.why; leave(); DA.show('mpMenu'); err(w); }, deny(m) { H.no(m); },
   bye(m, p) { gone(p, true); },
-  async go(m) { if (N.host) return; N.mode = MN[m.mode] ? m.mode : 'zombi'; if (!m.pre) { N.st = 'load'; lobby(); } const tok = N.tok; if (await X.load(N.mode)) { if (tok === N.tok) send({ t: 'gd' }); } },
+  async go(m) { if (N.host) return; if (m.h !== undefined) CO.h = m.h; N.mode = MN[m.mode] ? m.mode : 'zombi'; if (!m.pre) { N.st = 'load'; lobby(); } const tok = N.tok; if (await X.load(N.mode)) { if (tok === N.tok) send({ t: 'gd' }); } },
   gd(m, p) { p.rd = true; if (N.st === 'load') lobby(); },
   hb(m, p) { if (m.a) put(N.host ? p.conn : N.conn, { t: 'hr', a: m.a }); }, hr(m, q) { const p = Math.round(performance.now() - m.a); if (q && p >= 0 && p < 20000) q.png = q.png ? Math.round(q.png * .6 + p * .4) : p; },
-  st(m) { if (N.host) return; N.mode = MN[m.mode] ? m.mode : 'zombi'; N.st = 'play'; CO.on = CO.cl = true; X.begin(N.mode); },
+  st(m) { if (N.host) return; if (m.h !== undefined) CO.h = m.h; N.mode = MN[m.mode] ? m.mode : 'zombi'; N.st = 'play'; CO.on = CO.cl = true; X.begin(N.mode); },
   again() { if (N.host && !G.on) start(); },
   u(m, p) { if (p.pl) { stat(p, m.y, m.p, m.hp, m.dn); if (m.ac != null) p.ac = m.ac; } },
   us(m) { for (const [i, y, p, hp, dn] of m.l) { const q = i !== N.me && who(i); if (q) stat(q, y, p, hp, dn); } },
