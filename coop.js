@@ -100,7 +100,7 @@ function host(mode) {
 }
 // davet: kod ve link birlikte paylaşılır
 function share() {
-  const text = `🎮 Son Siper'de aynı cephede savaşalım! Linke dokun, oyuna katıl:\nhttps://sonsiper.51bolge.workers.dev/?k=${N.code}\n(Kod: ${N.code})`;
+  const text = `🎮 Son Siper'de aynı cephede savaşalım! Linke dokun, oyuna katıl:\n${SITE}/?k=${N.code}\n(Kod: ${N.code})`;
   if (window.Android && Android.share) { Android.share(text); return; }
   const copy = () => { try { navigator.clipboard.writeText(text); $('coI').textContent = 'Davet kopyalandı, istediğin yere yapıştır.'; } catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(text); } };
   if (navigator.share) navigator.share({ text }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();

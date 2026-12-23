@@ -573,7 +573,7 @@ function renderLobby(r) {
   const can = ps.length >= 2 && !miss.length; $('lbStart').disabled = !can; $('lbStart').style.opacity = can ? 1 : .5;
 }
 $('lbShare').onclick = () => {
-  const t = `🎮 Son Siper'de kamerayla karşı karşıya gel! Linke dokun, odaya gir:\n${room && room.hit === 'xr' ? 'https://starnet25-afk.github.io/sonsiper/ar' : 'https://sonsiper.51bolge.workers.dev/'}?k=${net.code}\n(Kod: ${net.code})`;
+  const t = `🎮 Son Siper'de kamerayla karşı karşıya gel! Linke dokun, odaya gir:\nhttps://starnet25-afk.github.io/sonsiper/${room && room.hit === 'xr' ? 'ar' : ''}?k=${net.code}\n(Kod: ${net.code})`;
   if (window.Android && Android.share) { Android.share(t); return; }
   const copy = () => { try { navigator.clipboard.writeText(t); $('lbShare').textContent = 'Kopyalandı ✓'; } catch (e) { location.href = 'https://wa.me/?text=' + encodeURIComponent(t); } };
   if (navigator.share) navigator.share({ text: t }).catch(e => { if (e.name !== 'AbortError') copy(); }); else copy();
