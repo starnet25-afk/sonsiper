@@ -3,7 +3,7 @@ import * as His from './his.js';
 import * as Ko from './konus.js';
 import { WSPeer, PJ, USE_WS, PREFIX, peerOpts, netErr, esc, rutbe } from './mp.js';
 let X, THREE, CO, G, DA, S, $;
-const SITE = 'https://starnet25-afk.github.io/sonsiper', WEB = !window.Android, MAX = 4, PROTO = 5;
+const SITE = 'https://starnet25-afk.github.io/sonsiper', WEB = !window.Android, MAX = 4, PROTO = 6;
 const N = { auto: 0, peers: [], conn: null, host: false, code: '', me: 0, mode: 'zombi', st: '', tok: 0, last: 0 };
 // M: öteki oyuncular. Anahtar yerel numara: 0 her zaman "ben"; misafirde oda sahibi benim ağ numaramı alır (loc iki yönde de aynı işlem)
 const M = new Map(), loc = i => i === N.me ? 0 : i === 0 ? N.me : i;
@@ -180,7 +180,7 @@ function applySnap(m) {
   for (const a of m.l) { const id = a[0]; if (dead.has(id)) continue; seen.add(id); let d = X.drones.find(q => q.id === id && !q.dead);
     if (!d) { if (!X.TYPES[T[a[1]]]) continue; X.spawn(T[a[1]]); d = X.drones[X.drones.length - 1]; d.id = id; d.path = null; d.entry = false; d.yaw = a[2]; d.elev = a[3]; d.dist = a[4]; d.hp = a[5]; d.buf = []; if (d.hu) d.bub = null; }
     d.buf.push([ts, a[2], a[3], a[4]]); if (d.buf.length > 14) d.buf.shift(); d.hp = Math.min(d.hp, a[5]); d.maxHp = a[6]; if (a[7] > 0 && !(d.charge > 0) && !d.z) DA.SFX.charge(); d.charge = a[7]; d.near = !!a[8]; if (d.z) d.path = a[9] || a[10] ? [[a[9], a[10]]] : null; if (d.hu) { X.In.fromCode(d, a[11] | 0); d.up = a[12] || 0; } else if (d.T.db) d.sh = a[11] || 0; }
-  for (const d of X.drones) if (d.id && !d.dead && !seen.has(d.id)) { if (d.type === 'kamikaze') X.explodeAt(d, true); else { d.dead = true; X.scene.remove(d.g); if (d.hu) X.In.gone(d); } }
+  for (const d of X.drones) if (d.id && !d.dead && !seen.has(d.id)) { if (d.type === 'kamikaze') X.explodeAt(d, true); else { d.dead = true; (X.sil||(g=>X.scene.remove(g)))(d.g); if (d.hu) X.In.gone(d); } }
   X.hud();
 }
 

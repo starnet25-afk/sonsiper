@@ -3,6 +3,7 @@
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './addons/GLTFLoader.js';
 import { yeni, texs } from './map2.js';
+import { yeni3, texs3 } from './map3.js';
 export const FL = -1.4;
 let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + R() * (b - a);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -356,10 +357,23 @@ function sceneSokak() {
 }
 
 // ---------- Kurulum ----------
-export const REGIONS = [{ ad: 'YIKIK SOKAK' }, { ad: 'LİMAN' }, { ad: 'ASKERİ ÜS' }, { ad: 'KARLI KÖY' }, { ad: 'FABRİKA' }];
-const SC = [sceneSokak, sceneLiman, sceneUs, ...yeni({ FL, HW, V, R, rr, buf, box, quad, geo, TR, bar, barrel, crate, bagWall, rubble, pad, flat, line, solid, plateX, plateZ, S2, DUV, CC, mast })]; let _mats = null, chain = Promise.resolve();
+export const REGIONS = [{ ad: 'YIKIK SOKAK' }, { ad: 'LİMAN' }, { ad: 'ASKERİ ÜS' }, { ad: 'KARLI KÖY' }, { ad: 'FABRİKA' }, { ad: 'ANTİK KENT' }, { ad: 'BOĞAZ KÖPRÜSÜ' }, { ad: 'ORMAN KAMPI' }];
+const SC = [sceneSokak, sceneLiman, sceneUs, ...yeni({ FL, HW, V, R, rr, buf, box, quad, geo, TR, bar, barrel, crate, bagWall, rubble, pad, flat, line, solid, plateX, plateZ, S2, DUV, CC, mast }), ...yeni3({ FL, HW, V, R, rr, B, buf, box, quad, geo, TR, bar, barrel, crate, bagWall, rubble, pad, flat, line, solid, plateX, plateZ, S2, DUV, truck, tower })]; let _mats = null, chain = Promise.resolve();
 const _gl = {}; // ortak modeller
 export function build(o, region = 0) { return chain = chain.catch(() => {}).then(() => make(o, region)); } // sırayla kurulur
+// zemin ve uzak parçalar en son çizilir (önde kalan duvarların arkası boşuna boyanmaz)
+const ZEMIN = { asphalt: 5, paving: 5, dirt: 6, cim: 6, snow: 6, gravel: 5, far: 7, far2: 7 };
+// büyük parçayı oyuncunun çevresinde 6 yöne böler: ekranda olmayan yön hiç çizilmez (köşeler ortak kalır)
+function dilim(g) { const ix = g.index.array, n = ix.length; if (n < 3600) { g.computeBoundingSphere(); return [g]; } const p = g.attributes.position.array, S = [[], [], [], [], [], []]; for (let i = 0; i < n; i += 3) { const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3; S[((Math.atan2(p[a] + p[b] + p[c], -(p[a + 2] + p[b + 2] + p[c + 2])) + Math.PI) / 1.0472 | 0) % 6].push(ix[i], ix[i + 1], ix[i + 2]); }
+  return S.map((l, i) => [l, i]).filter(([l]) => l.length).map(([l, yn]) => { const q = new THREE.BufferGeometry(); q.userData.yon = -Math.PI + (yn + .5) * 1.0472; for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(l); const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const i of l) for (let k = 0; k < 3; k++) { const v = p[i * 3 + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; } const o = V(...lo), e = V(...hi); q.boundingSphere = new THREE.Sphere(o.clone().add(e).multiplyScalar(.5), o.distanceTo(e) / 2); return q; }); }
+// ---------- Güneşe göre renk alan, yere yakın yerde koyulaşan sis (bütün malzemeler) ----------
+export const SIS = { d: { x: 0, y: 1, z: 0 }, c: { x: 0, y: 0, z: 0 }, s: { x: 0, y: .3, z: .02 } };
+for (const k in THREE.ShaderLib) { const u = THREE.ShaderLib[k].uniforms; if (u && u.fogColor) { u.sisD = { value: SIS.d }; u.sisC = { value: SIS.c }; u.sisS = { value: SIS.s }; } }
+Object.assign(THREE.ShaderChunk, {
+  fog_pars_vertex: '#ifdef USE_FOG\nvarying vec3 vSis;\n#endif', fog_vertex: '#ifdef USE_FOG\nvSis = (vec4(mvPosition.xyz, 0.) * viewMatrix).xyz;\n#endif',
+  fog_pars_fragment: '#ifdef USE_FOG\nuniform vec3 fogColor; varying vec3 vSis; uniform vec3 sisD; uniform vec3 sisC; uniform vec3 sisS;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear; uniform float fogFar;\n#endif\n#endif',
+  fog_fragment: '#ifdef USE_FOG\n{ float sL = length(vSis);\n#ifdef FOG_EXP2\nfloat sF = 1. - exp(-fogDensity * fogDensity * sL * sL);\n#else\nfloat sF = smoothstep(fogNear, fogFar, sL);\n#endif\nsF = 1. - (1. - sF) * (1. - sisS.x * (1. - exp(-sL * sisS.z)) * exp(-max(vSis.y + 1.4, 0.) * sisS.y)); float sG = max(dot(vSis / max(sL, .001), sisD), 0.); sG *= sG; gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(fogColor, sisC, sG * sG * .75), sF); }\n#endif' });
+const ruzgar = { value: 0 }, _gok = {};
 async function mats() {
   const TL = new THREE.TextureLoader(), T = {};
   const names = ['asphalt', 'bricks', 'plaster', 'stucco', 'concrete', 'paving', 'gravel', 'steel', 'wood', 'sky', 'dirt'], nrm = ['asphalt', 'bricks', 'plaster', 'stucco', 'paving', 'dirt'];
@@ -374,18 +388,22 @@ async function mats() {
   const wr = t => Object.assign(t, { wrapS: 1000, wrapT: 1000 });
   Object.assign(M, { cont: L({ map: wr(contTex()), side: 2 }), hesco: L({ map: wr(hescoTex()) }), dirt: L({ map: T.dirt }, 'dirt'), far2: L({ map: T.dirt }), sign2: L({ map: sign2Tex(), transparent: true, alphaTest: .1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), camo: L({ map: wr(camoTex()), side: 2, alphaTest: .5 }) });
   const X = texs(canvas); Object.assign(M, { snow: L({ map: wr(X.snow()) }), levha: L({ map: wr(X.plate()), side: 2 }), isik: new THREE.MeshBasicMaterial({ vertexColors: true }), cam: L({ side: 2, transparent: true, opacity: .42, depthWrite: false }) });
+  // yeni bölgelerin malzemeleri; yaprak rüzgârda sallanır ve arkadan da aydınlık görünür
+  const Y = texs3(canvas), ruz = m => { m.onBeforeCompile = s => { s.uniforms.uZ = ruzgar; s.vertexShader = 'uniform float uZ;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float w = smoothstep(.02, .48, mod(uv.y, .5)); transformed.x += (sin(uZ * 1.3 + position.x * .35 + position.z * .5) * .07 + sin(uZ * 3.1 + position.y * 1.7 + position.z * 2.) * .022) * w; transformed.z += sin(uZ * 1.1 + position.x * .6) * .04 * w; }'); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; return m; };
+  Object.assign(M, { mermer: L({ map: wr(Y.mermer()) }), cim: L({ map: wr(Y.cim()) }), kabuk: L({ map: wr(Y.kabuk()) }), boya: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x8a929a, side: 2 }), yaprak: ruz(L({ map: Y.yaprak(), side: 2, alphaTest: .42, alphaToCoverage: true })), ev: L({ map: wr(Y.ev()) }), tabela: L({ map: Y.tabela() }), huzme: new THREE.MeshBasicMaterial({ map: Y.huzme(), vertexColors: true, transparent: true, opacity: .3, side: 2, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }) });
   return { T, M };
 }
 async function make({ smokeTex, glowTex }, region) {
   const { T, M } = await (_mats || (_mats = mats().catch(e => { _mats = null; throw e; })));
   seed = 7 + region * 13; sgn = 0; solids = []; const D = SC[region](), mine = solids; for (const [x0, x1, h, z0, z1] of D.boxes) solid(x0, x1, FL + h, z0, z1);
-  const group = new THREE.Group(); group.name = 'harita'; let tris = 0;
+  const group = new THREE.Group(); group.name = 'harita'; let tris = 0, hepsi = 2; const dl = [];
   for (const [k, b] of Object.entries(B)) {
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i); tris += b.i.length / 3; delete B[k];
-    const m = new THREE.Mesh(g, M[k]); m.name = k; m.receiveShadow = !k.startsWith('far'); m.castShadow = !['decal', 'far', 'far2', 'sign', 'sign2', 'glass', 'asphalt', 'paving', 'dirt', 'isik', 'cam'].includes(k); if (k === 'decal') m.renderOrder = -2; if (k === 'glass' || k === 'cam') m.renderOrder = -1; m.matrixAutoUpdate = false; group.add(m);
+    const g0 = new THREE.BufferGeometry(), g = g0; g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i); tris += b.i.length / 3; delete B[k];
+    for (const g of dilim(g0)) { const m = new THREE.Mesh(g, M[k]); m.name = k; m.receiveShadow = !k.startsWith('far'); m.castShadow = !['decal', 'far', 'far2', 'sign', 'sign2', 'glass', 'asphalt', 'paving', 'dirt', 'isik', 'cam', 'cim', 'huzme', 'ev', 'tabela'].includes(k); if (k === 'decal') m.renderOrder = -2; if (k === 'yaprak') m.customDepthMaterial = M.yaprakG || (M.yaprakG = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: M.yaprak.map, alphaTest: .42, side: 2 })); if (k === 'glass' || k === 'cam' || k === 'huzme') m.renderOrder = -1; m.matrixAutoUpdate = false; if (ZEMIN[k]) m.renderOrder = ZEMIN[k]; if (g.userData.yon != null) dl.push(m); group.add(m); }
   }
   // gökyüzü
-  const skyM = new THREE.MeshBasicMaterial({ map: T.sky, side: THREE.BackSide, fog: false, depthWrite: false }), sg = new THREE.SphereGeometry(150, 40, 16, 0, 6.2832, 0, 1.62); const sky = new THREE.Mesh(sg, skyM); sky.rotation.y = D.skyRot; sky.position.y = -4; sky.renderOrder = -10; group.add(sky);
+  const gt = D.gok ? await (_gok[D.gok] || (_gok[D.gok] = new THREE.TextureLoader().loadAsync(`map/${D.gok}.jpg`).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; }).catch(() => { delete _gok[D.gok]; return T.sky; }))) : T.sky;
+  const skyM = new THREE.MeshBasicMaterial({ map: gt, side: THREE.BackSide, fog: false, depthWrite: false }), sg = new THREE.SphereGeometry(150, 40, 16, 0, 6.2832, 0, 1.62); const sky = new THREE.Mesh(sg, skyM); sky.rotation.y = D.skyRot; sky.position.y = -4; sky.renderOrder = 20; if (D.water && D.water.s) sky.position.y = -10; group.add(sky);
   if (D.wires) {
   // teller
   const wp = []; const wire = (a, b, sag) => { let q = null; for (let i = 0; i <= 14; i++) { const t = i / 14, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * 3.1416) * sag, a[2] + (b[2] - a[2]) * t]; if (q) wp.push(...q, ...p); q = p; } };
@@ -394,10 +412,10 @@ async function make({ smokeTex, glowTex }, region) {
   }
   // hazır modeller
   const gl = new GLTFLoader();
-  await Promise.all(Object.entries(D.models).filter(([, l]) => l.length).map(([n, list]) => (_gl[n] || (_gl[n] = gl.loadAsync(`map/${n}.glb`).then(o => { o.scene.traverse(m => { if (m.isMesh) { const s = m.material; m.material = new THREE.MeshLambertMaterial({ map: s.map, normalMap: s.normalMap, transparent: s.transparent, side: s.side, color: s.color }); m.castShadow = m.receiveShadow = true; } }); return o.scene; }))).then(g => { for (const [x, z, ry, y = 0] of list) { const o = g.clone(); o.position.set(x, FL + Math.max(0, y), z); o.rotation.y = ry; o.updateMatrixWorld(true); group.add(o); } }).catch(e => { delete _gl[n]; console.warn('harita modeli', n, e); })));
+  await Promise.all(Object.entries(D.models).filter(([, l]) => l.length).map(([n, list]) => (_gl[n] || (_gl[n] = gl.loadAsync(`map/${n}.glb`).then(o => { o.scene.traverse(m => { if (m.isMesh) { const s = m.material; m.material = new THREE.MeshLambertMaterial({ map: s.map, normalMap: s.normalMap, transparent: s.transparent, side: s.side, color: s.color }); m.castShadow = m.receiveShadow = true; m.userData.ortak = 1; } }); return o.scene; }))).then(g => { for (const [x, z, ry, y = 0] of list) { const o = g.clone(); o.position.set(x, FL + Math.max(0, y), z); o.rotation.y = ry; o.updateMatrixWorld(true); group.add(o); } }).catch(e => { delete _gl[n]; console.warn('harita modeli', n, e); })));
   // deniz ve dönen radar
   let sea = null, dish = null;
-  if (D.water) { const n = T.stucco_n.clone(); n.repeat.set(16, 12); n.needsUpdate = true; const m = new THREE.Mesh(new THREE.PlaneGeometry(320, 130), new THREE.MeshPhongMaterial({ color: 0x3c5a68, normalMap: n, normalScale: new THREE.Vector2(1.4, 1.4), specular: 0x9fb4c0, shininess: 60 })); m.rotation.x = -Math.PI / 2; m.position.set(0, FL - 1.7, -112); group.add(m); sea = n; }
+  if (D.water) { const W = D.water.s ? D.water : null, n = T.stucco_n.clone(); if (W) n.repeat.set(W.r, W.r); else n.repeat.set(16, 12); n.needsUpdate = true; const m = new THREE.Mesh(W ? new THREE.CircleGeometry(W.s / 2.2, 48) : new THREE.PlaneGeometry(320, 130), new THREE.MeshPhongMaterial({ color: 0x3c5a68, normalMap: n, normalScale: new THREE.Vector2(1.4, 1.4), specular: 0x9fb4c0, shininess: 60 })); m.rotation.x = -Math.PI / 2; m.position.set(0, W ? FL + W.y : FL - 1.7, W ? -8 : -112); group.add(m); sea = n; }
   if (D.radar) { dish = new THREE.Group(); dish.position.set(...D.radar); const mt = new THREE.MeshLambertMaterial({ color: 0xc8c4b4, side: 2 }); const c = new THREE.Mesh(new THREE.SphereGeometry(3.4, 20, 8, 0, 6.2832, 0, .75), mt); c.rotation.x = -1.35; c.position.set(0, 1.6, 2.6); c.scale.set(1.3, 1, .8); dish.add(c); const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.6, 1.2), mt); b.position.y = .6; dish.add(b); const f = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.4, 6), mt); f.rotation.x = 1.4; f.position.set(0, 1.7, -1.1); dish.add(f); group.add(dish); }
 
   // ateş, duman, uçuşan kül
@@ -407,7 +425,7 @@ async function make({ smokeTex, glowTex }, region) {
   const N = D.flakes || 90, fall = D.fall || .12, ash = new Float32Array(N * 3); for (let i = 0; i < N; i++) ash.set([rr(-9, 9), rr(-1.3, 5), rr(-16, 6)], i * 3); const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(ash, 3)); const am = new THREE.PointsMaterial({ map: glowTex(), color: D.ash, size: D.flakeSize || .045, transparent: true, opacity: D.flakes ? .9 : .55, depthWrite: false }); const ap = new THREE.Points(ag, am); ap.frustumCulled = false; group.add(ap);
   let time = 0;
   function update(dt) {
-    time += dt; if (sea) { sea.offset.x = time * .012; sea.offset.y = time * .02; } if (dish) dish.rotation.y = time * .5;
+    time += dt; ruzgar.value = time; if (sea) { sea.offset.x = time * .012; sea.offset.y = time * .02; } if (dish) dish.rotation.y = time * .5;
     for (const f of fire) { f.t += dt * 1.3; if (f.t > 1) f.t -= 1; const k = f.t; f.s.position.set(f.x + Math.sin(time * 5 + k * 9) * .1 * f.k, f.y + k * 1.5 * f.k, f.z + Math.cos(time * 4 + k * 7) * .08 * f.k); f.s.scale.set(f.k * (1.2 - k * .8), f.k * (1.7 - k), 1); f.s.material.opacity = Math.sin(k * 3.14) * .8; }
     for (const f of smokes) { f.t += dt * .07; if (f.t > 1) f.t -= 1; const k = f.t; f.s.position.set(f.x + k * k * 5 * f.k, f.y + k * 8 * f.k, f.z); f.s.scale.setScalar(f.k * (1.4 + k * 5)); f.s.material.rotation = f.r + k * 1.2; f.s.material.opacity = Math.min(1, k * 6) * (1 - k) * .75; }
     for (let i = 0; i < N; i++) { ash[i * 3] += dt * (.25 + .2 * Math.sin(time + i)); ash[i * 3 + 1] -= dt * fall * (.8 + (i % 5) * .12); if (ash[i * 3 + 1] < FL) ash[i * 3 + 1] = 5; if (ash[i * 3] > 9) ash[i * 3] = -9; } ag.attributes.position.needsUpdate = true;
@@ -439,17 +457,21 @@ async function make({ smokeTex, glowTex }, region) {
 
   // ---------- Işık havası ----------
   const sunDir = V(...D.sun).normalize();
-  function light({ scene, sun, hemi, renderer }, night) {
+  function light({ scene, sun, hemi, renderer }, night) { hepsi = 2;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
     if (!sun.castShadow) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const c = sun.shadow.camera; c.left = -30; c.right = 30; c.top = 34; c.bottom = -34; c.near = 1; c.far = 120; c.updateProjectionMatrix(); sun.shadow.bias = -.0012; sun.shadow.normalBias = .04; sun.target.position.set(0, 0, -20); scene.add(sun.target); }
     sun.position.copy(sunDir).multiplyScalar(60).add(sun.target.position);
     const q = night ? D.night : D.day; scene.fog = new THREE.Fog(...q.fog); sun.color.set(q.sun[0]); sun.intensity = q.sun[1]; hemi.color.set(q.hemi[0]); hemi.groundColor.set(q.hemi[1]); hemi.intensity = q.hemi[2]; skyM.color.set(q.sky);
+    const c = new THREE.Color(q.sun[0]).lerp(scene.fog.color, .35).multiplyScalar(night ? .8 : 1.15), Z = q.sis || D.sis || [.3, .3, .02]; Object.assign(SIS.d, { x: sunDir.x, y: sunDir.y, z: sunDir.z }); Object.assign(SIS.c, { x: c.r, y: c.g, z: c.b }); Object.assign(SIS.s, { x: Z[0], y: Z[1], z: Z[2] });
   }
   function unlight({ scene, sun, hemi }) { scene.fog = null; sun.castShadow = false; sun.color.set(0xffffff); sun.intensity = 1.6; sun.position.set(3, 8, 4); sun.target.position.set(0, 0, 0); hemi.color.set(0xdfefff); hemi.groundColor.set(0x404040); hemi.intensity = 1.6; }
   // düşman çıkarma botu (yalnız limanda): dalga başında iskeleye yanaşır, sonra geri çekilir
-  let boat = null, bt = 99; if (D.water) { boat = landing(M); group.add(boat); boat.visible = false; }
+  let boat = null, bt = 99; if (D.water === true) { boat = landing(M); group.add(boat); boat.visible = false; }
   function land() { if (boat) { bt = 0; boat.visible = true; } }
   // insan düşmanların çıkış yolları ve keskin nişancı yerleri
   let li = -1; function spawnH(type) { const L = D.IP; let c, g = 0; do c = Math.random() * L.length | 0; while (c === li && g++ < 5); li = c; if (type === 'ipatron') c = D.BP || 0; return L[c].map(([x, z], i) => [x + (i ? (Math.random() - .5) * .6 : 0), z]); }
-  return { IP: D.IP, SN: D.SN || [], spawnH, land, group, update: dt => { update(dt); if (boat && bt < 30) { bt += dt; const k = bt < 4 ? 1 - (1 - bt / 4) ** 2 : bt < 11 ? 1 : Math.max(0, 1 - ((bt - 11) / 7) ** 2); boat.position.set(1.2, FL - .95 + Math.sin(bt * 1.7) * .08, -86 + 34.2 * k); boat.rotation.z = Math.sin(bt * 1.3) * .015; boat.userData.ramp.rotation.x = -1.2 + Math.max(0, Math.min(1, (bt - 3.6) * 1.6, (12 - bt) * 1.5)) * 1.32; if (bt > 18) boat.visible = false; } }, hit, blocked, inside, floorY, spawnZ, spawnD, light, unlight, ZP, solids: mine, tris, region, ad: D.ad };
+  // ekranda olmayan dilimleri gizler (dilimin ucu oyuncuda olduğu için küreyle elenemiyor); gölge haritası çizilirken hepsi açık kalır
+  const gv = V(0, 0, 0); function ciz(cam) { if (hepsi > 0) { hepsi--; for (const m of dl) m.visible = true; return; } gv.set(0, 0, -1).applyQuaternion(cam.quaternion); const all = Math.abs(gv.y) > .5, y = Math.atan2(gv.x, -gv.z), h = Math.atan(Math.tan(cam.fov * .00873) * cam.aspect / cam.zoom) + .64 + Math.abs(gv.y) * .5; for (const m of dl) { let a = Math.abs(m.geometry.userData.yon - y); if (a > Math.PI) a = Math.abs(a - 6.2832); m.visible = all || a < h; } }
+  const sil = () => { group.traverse(o => { if (o.isMesh || o.isPoints || o.isLineSegments) { if (o.name || !o.userData.ortak) o.geometry.dispose(); } if (o.isSprite) o.material.dispose(); }); if (sea) sea.dispose(); };
+  return { sil, ciz, IP: D.IP, SN: D.SN || [], spawnH, land, group, update: dt => { update(dt); if (boat && bt < 30) { bt += dt; const k = bt < 4 ? 1 - (1 - bt / 4) ** 2 : bt < 11 ? 1 : Math.max(0, 1 - ((bt - 11) / 7) ** 2); boat.position.set(1.2, FL - .95 + Math.sin(bt * 1.7) * .08, -86 + 34.2 * k); boat.rotation.z = Math.sin(bt * 1.3) * .015; boat.userData.ramp.rotation.x = -1.2 + Math.max(0, Math.min(1, (bt - 3.6) * 1.6, (12 - bt) * 1.5)) * 1.32; if (bt > 18) boat.visible = false; } }, hit, blocked, inside, floorY, spawnZ, spawnD, light, unlight, ZP, solids: mine, tris, region, ad: D.ad };
 }
